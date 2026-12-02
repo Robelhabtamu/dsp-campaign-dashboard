@@ -3,20 +3,57 @@ import sql from "@/lib/db";
 import { hourlyMetrics } from "@/lib/hourly";
 import { dailyRows } from "@/lib/data";
 import {
+  campaignLabel,
+  cpa,
+  cpaRule,
+  ctrDefinition,
   days,
   filters,
   fmt,
   ids,
+  percent,
   ratio,
   summarize,
+  type Filters as Selection,
   type Params,
+  type Row,
 } from "@/lib/metrics";
+import DashboardNavigation from "@/components/DashboardNavigation";
 import Filters from "@/components/Filters";
 import { Cards, ResultsTable } from "@/components/MetricsUI";
 import PerformanceInsights from "@/components/PerformanceInsights";
 import HourlyChart from "@/components/HourlyChart";
-import InsightsPanel from "@/components/InsightsPanel";
+import { AuctionEvidence, DataHealth, EvaluationEvidence } from "@/components/ReplayEvidence";
+import LinkedCtr from "@/components/LinkedCtr";
 import InsightsSection from "@/components/InsightsSection";
+
+async function HourlyActivity({ selection: f, rows, campaigns }: {
+  selection: Selection;
+  rows: Row[];
+  campaigns: string[];
+}) {
+  const hourly = await sql`
+    SELECT event_date::text AS date, advertiser_id, event_hour, impressions, clicks
+    FROM public.hourly_campaign_metrics
+    WHERE (${f.campaign}::text = 'all' OR advertiser_id = ${f.campaign})
+      AND event_date >= ${f.from}::date AND event_date <= ${f.to}::date
+    ORDER BY event_date, advertiser_id, event_hour
+  `;
+  const hourlyData = hourlyMetrics(
+    hourly.map((row) => ({
+      date: String(row.date),
+      advertiser_id: String(row.advertiser_id),
+      event_hour: Number(row.event_hour),
+      impressions: row.impressions === null ? null : Number(row.impressions),
+      clicks: row.clicks === null ? null : Number(row.clicks),
+    })),
+    rows,
+    campaigns,
+    f.from,
+    f.to,
+  );
+  return <HourlyChart key={`${f.campaign}-${f.from}-${f.to}`} data={hourlyData} />;
+}
 
 async function Performance({
   searchParams,
@@ -31,6 +68,7 @@ async function Performance({
   if (!rows.length)
     return (
       <div className="panel" role="status">
+        <DashboardNavigation route="/" />
         No campaign data available. Daily metrics have not been loaded.
       </div>
     );
@@ -57,31 +95,11 @@ async function Performance({
       };
     }),
   );
-  const hourly = await sql`
-    SELECT event_date::text AS date, advertiser_id, event_hour, impressions, clicks
-    FROM public.hourly_campaign_metrics
-    WHERE (${f.campaign}::text = 'all' OR advertiser_id = ${f.campaign})
-      AND event_date >= ${f.from}::date AND event_date <= ${f.to}::date
-    ORDER BY event_date, advertiser_id, event_hour
-  `;
-  const hourlyData = hourlyMetrics(
-    hourly.map((row) => ({
-      date: String(row.date),
-      advertiser_id: String(row.advertiser_id),
-      event_hour: Number(row.event_hour),
-      impressions: row.impressions === null ? null : Number(row.impressions),
-      clicks: row.clicks === null ? null : Number(row.clicks),
-    })),
-    rows,
-    campaigns,
-    f.from,
-    f.to,
-  );
   return (
     <>
       {heading}
       <p className="mb-5 text-sm text-slate-600">
-        {f.campaign === "all" ? "All campaigns" : `Advertiser ${f.campaign}`} ·{" "}
+        {f.campaign === "all" ? "All campaigns" : campaignLabel(f.campaign)} ·{" "}
         {f.from} to {f.to} (inclusive)
       </p>
       {!t.complete && (
@@ -100,13 +118,13 @@ async function Performance({
         items={[
           {
             label: "Spending",
-            value: fmt(t.cost, 3),
+            value: fmt(t.cost),
             definition:
               "Total recorded spending in scaled dataset units, not a known currency.",
           },
           {
             label: "Cost per click",
-            value: fmt(ratio(t.cost, t.clicks), 3),
+            value: fmt(ratio(t.cost, t.clicks), 1),
             definition:
               "Average spending for each click, in scaled dataset units.",
           },
@@ -118,27 +136,29 @@ async function Performance({
           {
             label: "Clicks",
             value: fmt(t.clicks),
-            definition: "Recorded click events, including repeat clicks.",
+            definition: "Distinct eligible click records on their click date, including repeat clicks and clicks without a matched impression.",
           },
           {
-            label: "Click rate",
-            value: t.impressions
-              ? `${fmt(ratio(t.clicks, t.impressions, 100), 4)}%`
-              : "Unavailable",
-            definition:
-              "Clicks for every 100 ad views, including repeat clicks.",
+            label: "Event CTR",
+            value: percent(ratio(t.clicks, t.impressions, 100)),
+            definition: ctrDefinition,
           },
           {
             label: "Conversions",
             value: fmt(t.conversions),
             definition:
-              "Number of tracked conversion events; these are not confirmed sales.",
+              "Distinct eligible conversion records on their conversion date, including records without a matched impression. Events can represent actions other than purchases.",
           },
           {
             label: "Cost per 1,000 views",
-            value: fmt(ratio(t.cost, t.impressions, 1000), 3),
+            value: fmt(ratio(t.cost, t.impressions, 1000), 1),
             definition:
               "Average spending for 1,000 ad views, in scaled dataset units.",
+          },
+          {
+            label: "Cost per conversion (CPA)",
+            value: fmt(cpa(t.cost, t.conversions), 1),
+            definition: `Scaled spend per conversion event. ${cpaRule}`,
           },
           {
             label: "Prices above bid",
@@ -148,16 +168,19 @@ async function Performance({
           },
         ]}
       />
-      <Suspense fallback={<InsightsPanel state={{ status: "loading", items: [] }} />}>
+      <Suspense fallback={<p role="status">Loading judged anomaly insights…</p>}>
         <InsightsSection selection={f} />
       </Suspense>
+      <LinkedCtr selection={f} />
+      <AuctionEvidence selection={f} />
       <PerformanceInsights rows={chartRows} />
       {campaigns.length > 1 && (
         <ResultsTable
           title="Campaign comparison"
+          firstHeader="Campaign"
           rows={rows}
           groups={campaigns.map((id) => ({
-            label: id,
+            label: campaignLabel(id),
             campaigns: [id],
             from: f.from,
             to: f.to,
@@ -167,6 +190,7 @@ async function Performance({
       {selectedDays.length > 1 && (
         <ResultsTable
           title="Daily results"
+          firstHeader="Date"
           rows={rows}
           groups={selectedDays.map((day) => ({
             label: day,
@@ -177,11 +201,12 @@ async function Performance({
         />
       )}
       <div className="mt-6">
-        <HourlyChart
-          key={`${f.campaign}-${f.from}-${f.to}`}
-          data={hourlyData}
-        />
+        <Suspense fallback={<p role="status">Loading hourly activity…</p>}>
+          <HourlyActivity selection={f} rows={rows} campaigns={campaigns} />
+        </Suspense>
       </div>
+      <DataHealth selection={f} />
+      <EvaluationEvidence />
       <details className="panel mt-6 text-sm text-slate-600">
         <summary className="cursor-pointer font-semibold">
           About this data

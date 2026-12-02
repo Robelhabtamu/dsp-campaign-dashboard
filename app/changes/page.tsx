@@ -6,7 +6,7 @@ import { publishedChanges } from "@/lib/changes-data";
 import { changesDates } from "@/lib/changes";
 import { changeFilters, filterChanges, previewEnabled } from "@/lib/changes-preview";
 import { localChangesPreview } from "@/lib/changes-preview-data";
-import type { Params } from "@/lib/metrics";
+import { campaignLabel, type Params } from "@/lib/metrics";
 
 async function Changes({ searchParams }: { searchParams: Promise<Params> }) {
   const selection = changeFilters(await searchParams);
@@ -19,7 +19,7 @@ async function Changes({ searchParams }: { searchParams: Promise<Params> }) {
       <label>Direction<select name="direction" defaultValue={selection.direction}><option value="all">All directions</option><option value="above">Above baseline</option><option value="below">Below baseline</option></select></label>
     </>} />
     {!selection.error && <>
-      <p className="mb-5 text-sm text-slate-500">{selection.campaign === "all" ? "All campaigns" : `Advertiser ${selection.campaign}`} · {selection.from} to {selection.to} (inclusive).</p>
+      <p className="mb-5 text-sm text-slate-500">{selection.campaign === "all" ? "All campaigns" : campaignLabel(selection.campaign)} · {selection.from} to {selection.to} (inclusive).</p>
       {state && <ChangesPanel state={state} />}
     </>}
   </>;

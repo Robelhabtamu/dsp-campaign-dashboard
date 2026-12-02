@@ -95,12 +95,12 @@ for any of those operational states from this view alone. Local diagnostics are
 known because the real detector was executed on the fixture; they do not establish
 anything about live campaigns.
 
-A future dedicated published-safe batch-status read model must include scoped
+The draft dedicated batch-status read model and its isolated SQL test are in `ai/sql/007_changes_batch_status.sql` and `ai/sql/007_verify_changes_batch_status.sql` in the capstone root. A production rollout must wire batch start and terminal events before consuming the view. Read it only for exact registered campaign, metric and full-day windows. A never-registered window is unknown, and registration bounds claims that a batch has not run. A direction filter cannot establish detector coverage. The design uses scoped
 campaign/time window, run ID/configuration, started/completed timestamps, completion
 state, coverage watermark, hours expected/observed, diagnostic counts by reason,
 normal/anomaly counts and approved/withheld/error counts. It must expose no rejected
 text, provider responses or raw logs, and needs its own reviewed reader grants.
-No such model or schema migration was introduced here.
+The opt-in batch writer and reader are implemented. Enable the writer with `CHANGES_RECORD_BATCH_STATUS=1` for inclusive whole-day runs after SQL verification. Enable the dashboard reader with `CHANGES_BATCH_STATUS_READ=1` only after the restricted view and effective ACLs pass. Never infer a tracked state from the existence of the draft.
 
 ## Remaining activation steps (not executed)
 

@@ -17,8 +17,30 @@ export type Change = {
   evidence: ChangeEvidence;
   provider: "gemini" | "groq";
   attempts: number;
+  model?: string;
+  judge?: string;
+  generatedAt?: string;
 };
+export const batchMessages = {
+  no_batch_since_tracking: "No batch has run since tracking began for this exact selection.",
+  incomplete: "The batch has no conclusive outcome. It may still be running, interrupted, or have partial coverage.",
+  batch_failed: "The latest tracked batch failed for this selection.",
+  insufficient_baseline: "The batch finished without usable baseline observations for this selection.",
+  complete_no_anomalies: "The batch scored every expected hour and detected no anomalies.",
+  all_explanations_withheld: "The batch detected anomalies and withheld every explanation.",
+  approved_outputs_recorded: "The batch recorded approvals. Availability of cards is determined by the published view.",
+} as const;
+export type BatchStatus = keyof typeof batchMessages;
+export function batchStatus(value: unknown): BatchStatus | undefined {
+  return typeof value === "string" && Object.hasOwn(batchMessages, value) ? value as BatchStatus : undefined;
+}
+export function exactBatchScope(selection: Filters & { metric?: string; direction?: string }) {
+  return !selection.error && ids.includes(selection.campaign) &&
+    ["clicks", "impressions", "conversions"].includes(selection.metric ?? "") &&
+    (selection.direction ?? "all") === "all";
+}
 export type ChangesState = {
+  batchStatus?: BatchStatus;
   status: "ready" | "empty" | "error" | "unconfigured";
   items: Change[];
   omitted: number;
@@ -71,7 +93,12 @@ export function publishedChange(value: unknown): Change | null {
     seen.add(claim.field);
   }
   // Project validated fields only; never forward raw JSON/provider prose to UI.
-  return { id: row.job_id, provider: row.provider_used, attempts: row.attempt_count,
+  const modelId = (id: unknown): id is string => typeof id === "string" && /^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,99}$/.test(id);
+  return { id: row.job_id,
+    ...(modelId(row.generator_model) ? { model: row.generator_model } : {}),
+    ...(modelId(row.judge_model) ? { judge: row.judge_model } : {}),
+    ...(typeof row.generated_at === "string" && row.generated_at.length <= 40 && Number.isFinite(Date.parse(row.generated_at)) ? { generatedAt: row.generated_at } : {}),
+    provider: row.provider_used, attempts: row.attempt_count,
     evidence: { advertiser_id: e.advertiser_id, observation_timestamp: e.observation_timestamp,
       metric: e.metric, observed_value: e.observed_value, baseline_mean: e.baseline_mean,
       baseline_stddev: e.baseline_stddev, baseline_sample_count: e.baseline_sample_count,

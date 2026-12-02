@@ -1,0 +1,2087 @@
+{
+  "replays": [
+    {
+      "logs": {
+        "imp": {
+          "input_rows": 1821350,
+          "selected_rows": 1821350,
+          "missing_hours": [],
+          "valid_event_rows": 1821350,
+          "invalid_event_rows": 0,
+          "daily_rows": 1821350,
+          "hourly_rows": 1821350
+        },
+        "clk": {
+          "input_rows": 1289,
+          "selected_rows": 1289,
+          "missing_hours": [],
+          "valid_event_rows": 1289,
+          "invalid_event_rows": 0,
+          "daily_rows": 1289,
+          "hourly_rows": 1289
+        },
+        "conv": {
+          "input_rows": 43,
+          "selected_rows": 43,
+          "missing_hours": [
+            1,
+            3,
+            4,
+            5,
+            8,
+            13,
+            14,
+            22,
+            23
+          ],
+          "valid_event_rows": 43,
+          "invalid_event_rows": 0,
+          "daily_rows": 38,
+          "hourly_rows": 38
+        }
+      },
+      "reconciliation": "passed",
+      "above_bid_payments": 26580,
+      "rows_by_step": {
+        "ingest": {
+          "imp": {
+            "read": 1821350,
+            "written": 1821350
+          },
+          "clk": {
+            "read": 1289,
+            "written": 1289
+          },
+          "conv": {
+            "read": 43,
+            "written": 43
+          }
+        },
+        "clean": {
+          "imp": {
+            "read": 1821350,
+            "written": 1821350
+          },
+          "clk": {
+            "read": 1289,
+            "written": 1289
+          },
+          "conv": {
+            "read": 43,
+            "written": 43
+          }
+        },
+        "model": {
+          "read": {
+            "imp": 1821350,
+            "clk": 1289,
+            "conv": 43
+          },
+          "written": {
+            "daily": 5,
+            "hourly": 115
+          }
+        },
+        "auction": {
+          "read": 9586949,
+          "written": 14
+        },
+        "load": {
+          "daily": {
+            "read": 5,
+            "written": 5
+          },
+          "hourly": {
+            "read": 115,
+            "written": 115
+          }
+        }
+      },
+      "validation": {
+        "inputs": "passed",
+        "clean": "passed",
+        "coverage": "passed"
+      },
+      "run_id": "bb7fc3d0-50b1-43df-9076-8aeede3a7c09",
+      "started_at": "2026-12-02T17:29:42.489718+00:00",
+      "finished_at": "2026-12-02T17:31:16.030382+00:00",
+      "duration_seconds": 93.539072,
+      "error_type": null,
+      "reused_run_id": null,
+      "stage": "complete",
+      "date": "2013-06-06",
+      "status": "passed",
+      "last_success": "2026-12-02T17:31:16.030382+00:00",
+      "auction": {
+        "input_rows": 9586949,
+        "missing_hours": [],
+        "rows": [
+          {
+            "advertiser": "1458",
+            "exchange": "1",
+            "bid_requests": 183394,
+            "observed_wins": 150321,
+            "matched_wins": 150321,
+            "bid_price_rows": 150777,
+            "paid_price_rows": 150777,
+            "avg_bid": 300.0,
+            "avg_paid": 66.61567745743714,
+            "win_rate": 0.8196614938329498
+          },
+          {
+            "advertiser": "1458",
+            "exchange": "2",
+            "bid_requests": 1032880,
+            "observed_wins": 131163,
+            "matched_wins": 131163,
+            "bid_price_rows": 131399,
+            "paid_price_rows": 131399,
+            "avg_bid": 300.0,
+            "avg_paid": 76.36535285656664,
+            "win_rate": 0.12698764619316863
+          },
+          {
+            "advertiser": "1458",
+            "exchange": "3",
+            "bid_requests": 2034262,
+            "observed_wins": 165828,
+            "matched_wins": 165828,
+            "bid_price_rows": 165988,
+            "paid_price_rows": 165988,
+            "avg_bid": 300.0,
+            "avg_paid": 60.35488710027231,
+            "win_rate": 0.08151752330820711
+          },
+          {
+            "advertiser": "3358",
+            "exchange": "1",
+            "bid_requests": 135804,
+            "observed_wins": 80430,
+            "matched_wins": 80430,
+            "bid_price_rows": 81583,
+            "paid_price_rows": 81583,
+            "avg_bid": 227.0,
+            "avg_paid": 104.99284164593114,
+            "win_rate": 0.5922505964478219
+          },
+          {
+            "advertiser": "3358",
+            "exchange": "2",
+            "bid_requests": 174474,
+            "observed_wins": 107595,
+            "matched_wins": 107595,
+            "bid_price_rows": 107789,
+            "paid_price_rows": 107789,
+            "avg_bid": 238.0,
+            "avg_paid": 78.88522019872157,
+            "win_rate": 0.6166821417517796
+          },
+          {
+            "advertiser": "3386",
+            "exchange": "1",
+            "bid_requests": 155114,
+            "observed_wins": 97382,
+            "matched_wins": 97382,
+            "bid_price_rows": 98637,
+            "paid_price_rows": 98637,
+            "avg_bid": 300.0,
+            "avg_paid": 105.20702170585075,
+            "win_rate": 0.6278092241835037
+          },
+          {
+            "advertiser": "3386",
+            "exchange": "2",
+            "bid_requests": 209443,
+            "observed_wins": 136256,
+            "matched_wins": 136256,
+            "bid_price_rows": 136474,
+            "paid_price_rows": 136474,
+            "avg_bid": 300.0,
+            "avg_paid": 74.81358353972185,
+            "win_rate": 0.6505636378394122
+          },
+          {
+            "advertiser": "3386",
+            "exchange": "3",
+            "bid_requests": 2458406,
+            "observed_wins": 200515,
+            "matched_wins": 200515,
+            "bid_price_rows": 200789,
+            "paid_price_rows": 200789,
+            "avg_bid": 300.0,
+            "avg_paid": 49.90757959848398,
+            "win_rate": 0.0815630127814527
+          },
+          {
+            "advertiser": "3427",
+            "exchange": "1",
+            "bid_requests": 171675,
+            "observed_wins": 102323,
+            "matched_wins": 102323,
+            "bid_price_rows": 103885,
+            "paid_price_rows": 103885,
+            "avg_bid": 227.0,
+            "avg_paid": 101.1194878952688,
+            "win_rate": 0.596027377311781
+          },
+          {
+            "advertiser": "3427",
+            "exchange": "2",
+            "bid_requests": 204534,
+            "observed_wins": 127811,
+            "matched_wins": 127811,
+            "bid_price_rows": 128064,
+            "paid_price_rows": 128064,
+            "avg_bid": 238.0,
+            "avg_paid": 79.0512634307846,
+            "win_rate": 0.6248887715489845
+          },
+          {
+            "advertiser": "3427",
+            "exchange": "3",
+            "bid_requests": 1462935,
+            "observed_wins": 161458,
+            "matched_wins": 161458,
+            "bid_price_rows": 161567,
+            "paid_price_rows": 161567,
+            "avg_bid": 241.0,
+            "avg_paid": 61.9904497824432,
+            "win_rate": 0.11036580572616009
+          },
+          {
+            "advertiser": "3476",
+            "exchange": "1",
+            "bid_requests": 169751,
+            "observed_wins": 99786,
+            "matched_wins": 99786,
+            "bid_price_rows": 99932,
+            "paid_price_rows": 99932,
+            "avg_bid": 238.0,
+            "avg_paid": 96.67591962534523,
+            "win_rate": 0.5878374796024766
+          },
+          {
+            "advertiser": "3476",
+            "exchange": "2",
+            "bid_requests": 187677,
+            "observed_wins": 122497,
+            "matched_wins": 122497,
+            "bid_price_rows": 122576,
+            "paid_price_rows": 122576,
+            "avg_bid": 249.0,
+            "avg_paid": 70.41553811512857,
+            "win_rate": 0.6527011834161884
+          },
+          {
+            "advertiser": "3476",
+            "exchange": "3",
+            "bid_requests": 1006600,
+            "observed_wins": 131710,
+            "matched_wins": 131710,
+            "bid_price_rows": 131890,
+            "paid_price_rows": 131890,
+            "avg_bid": 254.0,
+            "avg_paid": 73.08223519599666,
+            "win_rate": 0.13084641366977945
+          }
+        ]
+      }
+    },
+    {
+      "logs": {
+        "imp": {
+          "input_rows": 1805953,
+          "selected_rows": 1805953,
+          "missing_hours": [],
+          "valid_event_rows": 1805953,
+          "invalid_event_rows": 0,
+          "daily_rows": 1805951,
+          "hourly_rows": 1805951
+        },
+        "clk": {
+          "input_rows": 1158,
+          "selected_rows": 1158,
+          "missing_hours": [],
+          "valid_event_rows": 1158,
+          "invalid_event_rows": 0,
+          "daily_rows": 1158,
+          "hourly_rows": 1158
+        },
+        "conv": {
+          "input_rows": 50,
+          "selected_rows": 50,
+          "missing_hours": [
+            2,
+            3,
+            4,
+            6,
+            7,
+            8,
+            12,
+            21,
+            22,
+            23
+          ],
+          "valid_event_rows": 50,
+          "invalid_event_rows": 0,
+          "daily_rows": 43,
+          "hourly_rows": 43
+        }
+      },
+      "reconciliation": "passed",
+      "above_bid_payments": 22170,
+      "rows_by_step": {
+        "ingest": {
+          "imp": {
+            "read": 1805953,
+            "written": 1805953
+          },
+          "clk": {
+            "read": 1158,
+            "written": 1158
+          },
+          "conv": {
+            "read": 50,
+            "written": 50
+          }
+        },
+        "clean": {
+          "imp": {
+            "read": 1805953,
+            "written": 1805953
+          },
+          "clk": {
+            "read": 1158,
+            "written": 1158
+          },
+          "conv": {
+            "read": 50,
+            "written": 50
+          }
+        },
+        "model": {
+          "read": {
+            "imp": 1805953,
+            "clk": 1158,
+            "conv": 50
+          },
+          "written": {
+            "daily": 5,
+            "hourly": 113
+          }
+        },
+        "auction": {
+          "read": 11132555,
+          "written": 14
+        },
+        "load": {
+          "daily": {
+            "read": 5,
+            "written": 5
+          },
+          "hourly": {
+            "read": 113,
+            "written": 113
+          }
+        }
+      },
+      "validation": {
+        "inputs": "passed",
+        "clean": "passed",
+        "coverage": "passed"
+      },
+      "run_id": "c88fcdfe-ec5f-49e4-b8a3-d84de8cadd04",
+      "started_at": "2026-12-02T17:31:16.240854+00:00",
+      "finished_at": "2026-12-02T17:32:57.674858+00:00",
+      "duration_seconds": 101.432263,
+      "error_type": null,
+      "reused_run_id": null,
+      "stage": "complete",
+      "date": "2013-06-07",
+      "status": "passed",
+      "last_success": "2026-12-02T17:32:57.674858+00:00",
+      "auction": {
+        "input_rows": 11132555,
+        "missing_hours": [],
+        "rows": [
+          {
+            "advertiser": "1458",
+            "exchange": "1",
+            "bid_requests": 179699,
+            "observed_wins": 143256,
+            "matched_wins": 143256,
+            "bid_price_rows": 143778,
+            "paid_price_rows": 143778,
+            "avg_bid": 300.0,
+            "avg_paid": 69.78600342194216,
+            "win_rate": 0.7971997618239389
+          },
+          {
+            "advertiser": "1458",
+            "exchange": "2",
+            "bid_requests": 208582,
+            "observed_wins": 131704,
+            "matched_wins": 131704,
+            "bid_price_rows": 131949,
+            "paid_price_rows": 131949,
+            "avg_bid": 300.0,
+            "avg_paid": 77.24229816065298,
+            "win_rate": 0.6314255304868109
+          },
+          {
+            "advertiser": "1458",
+            "exchange": "3",
+            "bid_requests": 3345140,
+            "observed_wins": 202166,
+            "matched_wins": 202165,
+            "bid_price_rows": 202382,
+            "paid_price_rows": 202382,
+            "avg_bid": 300.0,
+            "avg_paid": 49.42543309187576,
+            "win_rate": null
+          },
+          {
+            "advertiser": "3358",
+            "exchange": "1",
+            "bid_requests": 139819,
+            "observed_wins": 83469,
+            "matched_wins": 83469,
+            "bid_price_rows": 84739,
+            "paid_price_rows": 84739,
+            "avg_bid": 227.0,
+            "avg_paid": 102.21843543114741,
+            "win_rate": 0.5969789513585421
+          },
+          {
+            "advertiser": "3358",
+            "exchange": "2",
+            "bid_requests": 168117,
+            "observed_wins": 105567,
+            "matched_wins": 105567,
+            "bid_price_rows": 105763,
+            "paid_price_rows": 105763,
+            "avg_bid": 238.0,
+            "avg_paid": 80.30836871117499,
+            "win_rate": 0.6279376862542159
+          },
+          {
+            "advertiser": "3386",
+            "exchange": "1",
+            "bid_requests": 151292,
+            "observed_wins": 92342,
+            "matched_wins": 92342,
+            "bid_price_rows": 93559,
+            "paid_price_rows": 93559,
+            "avg_bid": 300.0,
+            "avg_paid": 108.83309996900351,
+            "win_rate": 0.6103561325119636
+          },
+          {
+            "advertiser": "3386",
+            "exchange": "2",
+            "bid_requests": 201518,
+            "observed_wins": 132987,
+            "matched_wins": 132987,
+            "bid_price_rows": 133236,
+            "paid_price_rows": 133236,
+            "avg_bid": 300.0,
+            "avg_paid": 75.41786754330661,
+            "win_rate": 0.6599261604422434
+          },
+          {
+            "advertiser": "3386",
+            "exchange": "3",
+            "bid_requests": 3084647,
+            "observed_wins": 217148,
+            "matched_wins": 217147,
+            "bid_price_rows": 217394,
+            "paid_price_rows": 217394,
+            "avg_bid": 300.0,
+            "avg_paid": 46.00402495009062,
+            "win_rate": null
+          },
+          {
+            "advertiser": "3427",
+            "exchange": "1",
+            "bid_requests": 135558,
+            "observed_wins": 77516,
+            "matched_wins": 77516,
+            "bid_price_rows": 78502,
+            "paid_price_rows": 78502,
+            "avg_bid": 227.0,
+            "avg_paid": 102.45252350258592,
+            "win_rate": 0.5718290325912155
+          },
+          {
+            "advertiser": "3427",
+            "exchange": "2",
+            "bid_requests": 159052,
+            "observed_wins": 100924,
+            "matched_wins": 100923,
+            "bid_price_rows": 101104,
+            "paid_price_rows": 101104,
+            "avg_bid": 238.0,
+            "avg_paid": 78.53123516379173,
+            "win_rate": null
+          },
+          {
+            "advertiser": "3427",
+            "exchange": "3",
+            "bid_requests": 1519163,
+            "observed_wins": 143617,
+            "matched_wins": 143617,
+            "bid_price_rows": 143714,
+            "paid_price_rows": 143714,
+            "avg_bid": 241.0,
+            "avg_paid": 55.30205825458898,
+            "win_rate": 0.09453692592565775
+          },
+          {
+            "advertiser": "3476",
+            "exchange": "1",
+            "bid_requests": 183090,
+            "observed_wins": 101145,
+            "matched_wins": 101145,
+            "bid_price_rows": 101269,
+            "paid_price_rows": 101269,
+            "avg_bid": 238.0,
+            "avg_paid": 99.51612043172146,
+            "win_rate": 0.5524332295592331
+          },
+          {
+            "advertiser": "3476",
+            "exchange": "2",
+            "bid_requests": 204898,
+            "observed_wins": 126402,
+            "matched_wins": 126402,
+            "bid_price_rows": 126511,
+            "paid_price_rows": 126511,
+            "avg_bid": 249.0,
+            "avg_paid": 70.80209626040423,
+            "win_rate": 0.6169020683462015
+          },
+          {
+            "advertiser": "3476",
+            "exchange": "3",
+            "bid_requests": 1451980,
+            "observed_wins": 141864,
+            "matched_wins": 141864,
+            "bid_price_rows": 142051,
+            "paid_price_rows": 142051,
+            "avg_bid": 254.0,
+            "avg_paid": 70.43770899184096,
+            "win_rate": 0.09770382512155815
+          }
+        ]
+      }
+    },
+    {
+      "logs": {
+        "imp": {
+          "input_rows": 1634830,
+          "selected_rows": 1634830,
+          "missing_hours": [],
+          "valid_event_rows": 1634830,
+          "invalid_event_rows": 0,
+          "daily_rows": 1634826,
+          "hourly_rows": 1634826
+        },
+        "clk": {
+          "input_rows": 1302,
+          "selected_rows": 1302,
+          "missing_hours": [],
+          "valid_event_rows": 1302,
+          "invalid_event_rows": 0,
+          "daily_rows": 1302,
+          "hourly_rows": 1302
+        },
+        "conv": {
+          "input_rows": 52,
+          "selected_rows": 52,
+          "missing_hours": [
+            1,
+            2,
+            3,
+            4,
+            6,
+            7,
+            8,
+            9,
+            23
+          ],
+          "valid_event_rows": 52,
+          "invalid_event_rows": 0,
+          "daily_rows": 35,
+          "hourly_rows": 35
+        }
+      },
+      "reconciliation": "passed",
+      "above_bid_payments": 27932,
+      "rows_by_step": {
+        "ingest": {
+          "imp": {
+            "read": 1634830,
+            "written": 1634830
+          },
+          "clk": {
+            "read": 1302,
+            "written": 1302
+          },
+          "conv": {
+            "read": 52,
+            "written": 52
+          }
+        },
+        "clean": {
+          "imp": {
+            "read": 1634830,
+            "written": 1634830
+          },
+          "clk": {
+            "read": 1302,
+            "written": 1302
+          },
+          "conv": {
+            "read": 52,
+            "written": 52
+          }
+        },
+        "model": {
+          "read": {
+            "imp": 1634830,
+            "clk": 1302,
+            "conv": 52
+          },
+          "written": {
+            "daily": 5,
+            "hourly": 113
+          }
+        },
+        "auction": {
+          "read": 5226937,
+          "written": 14
+        },
+        "load": {
+          "daily": {
+            "read": 5,
+            "written": 5
+          },
+          "hourly": {
+            "read": 113,
+            "written": 113
+          }
+        }
+      },
+      "validation": {
+        "inputs": "passed",
+        "clean": "passed",
+        "coverage": "passed"
+      },
+      "run_id": "b5902195-6fda-46b0-b9ea-689397f8d962",
+      "started_at": "2026-12-02T17:32:57.906886+00:00",
+      "finished_at": "2026-12-02T17:33:59.334620+00:00",
+      "duration_seconds": 61.426672,
+      "error_type": null,
+      "reused_run_id": null,
+      "stage": "complete",
+      "date": "2013-06-08",
+      "status": "passed",
+      "last_success": "2026-12-02T17:33:59.334620+00:00",
+      "auction": {
+        "input_rows": 5226937,
+        "missing_hours": [],
+        "rows": [
+          {
+            "advertiser": "1458",
+            "exchange": "1",
+            "bid_requests": 163107,
+            "observed_wins": 133769,
+            "matched_wins": 133769,
+            "bid_price_rows": 134265,
+            "paid_price_rows": 134265,
+            "avg_bid": 300.0,
+            "avg_paid": 74.71808736454028,
+            "win_rate": 0.8201303438846892
+          },
+          {
+            "advertiser": "1458",
+            "exchange": "2",
+            "bid_requests": 213848,
+            "observed_wins": 133269,
+            "matched_wins": 133269,
+            "bid_price_rows": 133522,
+            "paid_price_rows": 133522,
+            "avg_bid": 300.0,
+            "avg_paid": 78.98284926828538,
+            "win_rate": 0.6231949796116868
+          },
+          {
+            "advertiser": "1458",
+            "exchange": "3",
+            "bid_requests": 1013783,
+            "observed_wins": 145899,
+            "matched_wins": 145899,
+            "bid_price_rows": 146016,
+            "paid_price_rows": 146016,
+            "avg_bid": 300.0,
+            "avg_paid": 68.74252821608592,
+            "win_rate": 0.14391541385089315
+          },
+          {
+            "advertiser": "3358",
+            "exchange": "1",
+            "bid_requests": 127853,
+            "observed_wins": 72507,
+            "matched_wins": 72507,
+            "bid_price_rows": 73474,
+            "paid_price_rows": 73474,
+            "avg_bid": 227.0,
+            "avg_paid": 109.82622424258922,
+            "win_rate": 0.5671122304521599
+          },
+          {
+            "advertiser": "3358",
+            "exchange": "2",
+            "bid_requests": 164484,
+            "observed_wins": 102241,
+            "matched_wins": 102241,
+            "bid_price_rows": 102442,
+            "paid_price_rows": 102442,
+            "avg_bid": 238.0,
+            "avg_paid": 79.56046348177506,
+            "win_rate": 0.6215862941076336
+          },
+          {
+            "advertiser": "3386",
+            "exchange": "1",
+            "bid_requests": 152704,
+            "observed_wins": 90954,
+            "matched_wins": 90954,
+            "bid_price_rows": 92082,
+            "paid_price_rows": 92082,
+            "avg_bid": 300.0,
+            "avg_paid": 111.56324797463131,
+            "win_rate": 0.5956229044425817
+          },
+          {
+            "advertiser": "3386",
+            "exchange": "2",
+            "bid_requests": 207370,
+            "observed_wins": 130690,
+            "matched_wins": 130690,
+            "bid_price_rows": 130942,
+            "paid_price_rows": 130942,
+            "avg_bid": 300.0,
+            "avg_paid": 76.67481022131936,
+            "win_rate": 0.6302261657906159
+          },
+          {
+            "advertiser": "3386",
+            "exchange": "3",
+            "bid_requests": 1136112,
+            "observed_wins": 158208,
+            "matched_wins": 158207,
+            "bid_price_rows": 158336,
+            "paid_price_rows": 158336,
+            "avg_bid": 300.0,
+            "avg_paid": 63.38907765763945,
+            "win_rate": null
+          },
+          {
+            "advertiser": "3427",
+            "exchange": "1",
+            "bid_requests": 166631,
+            "observed_wins": 97147,
+            "matched_wins": 97147,
+            "bid_price_rows": 98494,
+            "paid_price_rows": 98494,
+            "avg_bid": 227.0,
+            "avg_paid": 105.60480841472577,
+            "win_rate": 0.5830067634473778
+          },
+          {
+            "advertiser": "3427",
+            "exchange": "2",
+            "bid_requests": 195125,
+            "observed_wins": 124378,
+            "matched_wins": 124378,
+            "bid_price_rows": 124612,
+            "paid_price_rows": 124612,
+            "avg_bid": 238.0,
+            "avg_paid": 78.35397072513081,
+            "win_rate": 0.6374272901985907
+          },
+          {
+            "advertiser": "3427",
+            "exchange": "3",
+            "bid_requests": 728943,
+            "observed_wins": 128625,
+            "matched_wins": 128625,
+            "bid_price_rows": 128688,
+            "paid_price_rows": 128688,
+            "avg_bid": 241.0,
+            "avg_paid": 75.18624891209748,
+            "win_rate": 0.17645412604277702
+          },
+          {
+            "advertiser": "3476",
+            "exchange": "1",
+            "bid_requests": 154796,
+            "observed_wins": 87743,
+            "matched_wins": 87743,
+            "bid_price_rows": 87842,
+            "paid_price_rows": 87842,
+            "avg_bid": 238.0,
+            "avg_paid": 101.00281186676078,
+            "win_rate": 0.5668298922452777
+          },
+          {
+            "advertiser": "3476",
+            "exchange": "2",
+            "bid_requests": 175412,
+            "observed_wins": 109936,
+            "matched_wins": 109936,
+            "bid_price_rows": 110063,
+            "paid_price_rows": 110063,
+            "avg_bid": 249.0,
+            "avg_paid": 71.96910860143736,
+            "win_rate": 0.6267302123001847
+          },
+          {
+            "advertiser": "3476",
+            "exchange": "3",
+            "bid_requests": 626769,
+            "observed_wins": 113942,
+            "matched_wins": 113942,
+            "bid_price_rows": 114048,
+            "paid_price_rows": 114048,
+            "avg_bid": 254.0,
+            "avg_paid": 77.40558361391695,
+            "win_rate": 0.18179265407191486
+          }
+        ]
+      }
+    },
+    {
+      "logs": {
+        "imp": {
+          "input_rows": 1651524,
+          "selected_rows": 1651524,
+          "missing_hours": [],
+          "valid_event_rows": 1651524,
+          "invalid_event_rows": 0,
+          "daily_rows": 1651524,
+          "hourly_rows": 1651524
+        },
+        "clk": {
+          "input_rows": 1250,
+          "selected_rows": 1250,
+          "missing_hours": [],
+          "valid_event_rows": 1250,
+          "invalid_event_rows": 0,
+          "daily_rows": 1250,
+          "hourly_rows": 1250
+        },
+        "conv": {
+          "input_rows": 32,
+          "selected_rows": 32,
+          "missing_hours": [
+            1,
+            3,
+            5,
+            6,
+            11,
+            19,
+            20,
+            21,
+            22,
+            23
+          ],
+          "valid_event_rows": 32,
+          "invalid_event_rows": 0,
+          "daily_rows": 30,
+          "hourly_rows": 30
+        }
+      },
+      "reconciliation": "passed",
+      "above_bid_payments": 25572,
+      "rows_by_step": {
+        "ingest": {
+          "imp": {
+            "read": 1651524,
+            "written": 1651524
+          },
+          "clk": {
+            "read": 1250,
+            "written": 1250
+          },
+          "conv": {
+            "read": 32,
+            "written": 32
+          }
+        },
+        "clean": {
+          "imp": {
+            "read": 1651524,
+            "written": 1651524
+          },
+          "clk": {
+            "read": 1250,
+            "written": 1250
+          },
+          "conv": {
+            "read": 32,
+            "written": 32
+          }
+        },
+        "model": {
+          "read": {
+            "imp": 1651524,
+            "clk": 1250,
+            "conv": 32
+          },
+          "written": {
+            "daily": 5,
+            "hourly": 111
+          }
+        },
+        "auction": {
+          "read": 11880893,
+          "written": 14
+        },
+        "load": {
+          "daily": {
+            "read": 5,
+            "written": 5
+          },
+          "hourly": {
+            "read": 111,
+            "written": 111
+          }
+        }
+      },
+      "validation": {
+        "inputs": "passed",
+        "clean": "passed",
+        "coverage": "passed"
+      },
+      "run_id": "3806ae80-6c6b-4a35-995b-217c7e451a5b",
+      "started_at": "2026-12-02T17:33:59.508487+00:00",
+      "finished_at": "2026-12-02T17:35:49.708604+00:00",
+      "duration_seconds": 110.198248,
+      "error_type": null,
+      "reused_run_id": null,
+      "stage": "complete",
+      "date": "2013-06-09",
+      "status": "passed",
+      "last_success": "2026-12-02T17:35:49.708604+00:00",
+      "auction": {
+        "input_rows": 11880893,
+        "missing_hours": [],
+        "rows": [
+          {
+            "advertiser": "1458",
+            "exchange": "1",
+            "bid_requests": 180114,
+            "observed_wins": 145679,
+            "matched_wins": 145679,
+            "bid_price_rows": 146134,
+            "paid_price_rows": 146134,
+            "avg_bid": 300.0,
+            "avg_paid": 69.8499869982345,
+            "win_rate": 0.8088155279434136
+          },
+          {
+            "advertiser": "1458",
+            "exchange": "2",
+            "bid_requests": 225667,
+            "observed_wins": 126362,
+            "matched_wins": 126362,
+            "bid_price_rows": 126587,
+            "paid_price_rows": 126587,
+            "avg_bid": 300.0,
+            "avg_paid": 81.53003862955912,
+            "win_rate": 0.5599489513309434
+          },
+          {
+            "advertiser": "1458",
+            "exchange": "3",
+            "bid_requests": 1445860,
+            "observed_wins": 150894,
+            "matched_wins": 150894,
+            "bid_price_rows": 151005,
+            "paid_price_rows": 151005,
+            "avg_bid": 300.0,
+            "avg_paid": 66.3587497102745,
+            "win_rate": 0.10436280137772676
+          },
+          {
+            "advertiser": "3358",
+            "exchange": "1",
+            "bid_requests": 101753,
+            "observed_wins": 59123,
+            "matched_wins": 59123,
+            "bid_price_rows": 60143,
+            "paid_price_rows": 60143,
+            "avg_bid": 227.0,
+            "avg_paid": 119.80740900852967,
+            "win_rate": 0.581044293534343
+          },
+          {
+            "advertiser": "3358",
+            "exchange": "2",
+            "bid_requests": 146187,
+            "observed_wins": 89275,
+            "matched_wins": 89275,
+            "bid_price_rows": 89475,
+            "paid_price_rows": 89475,
+            "avg_bid": 238.0,
+            "avg_paid": 82.32422464375524,
+            "win_rate": 0.6106904170685492
+          },
+          {
+            "advertiser": "3386",
+            "exchange": "1",
+            "bid_requests": 174193,
+            "observed_wins": 100428,
+            "matched_wins": 100428,
+            "bid_price_rows": 101818,
+            "paid_price_rows": 101818,
+            "avg_bid": 300.0,
+            "avg_paid": 115.79200141428824,
+            "win_rate": 0.5765329261221749
+          },
+          {
+            "advertiser": "3386",
+            "exchange": "2",
+            "bid_requests": 216680,
+            "observed_wins": 125757,
+            "matched_wins": 125757,
+            "bid_price_rows": 126003,
+            "paid_price_rows": 126003,
+            "avg_bid": 300.0,
+            "avg_paid": 84.40882359943811,
+            "win_rate": 0.5803812073103194
+          },
+          {
+            "advertiser": "3386",
+            "exchange": "3",
+            "bid_requests": 1648285,
+            "observed_wins": 167417,
+            "matched_wins": 167417,
+            "bid_price_rows": 167585,
+            "paid_price_rows": 167585,
+            "avg_bid": 300.0,
+            "avg_paid": 59.80863442432199,
+            "win_rate": 0.10157042016398864
+          },
+          {
+            "advertiser": "3427",
+            "exchange": "1",
+            "bid_requests": 184472,
+            "observed_wins": 109660,
+            "matched_wins": 109660,
+            "bid_price_rows": 111211,
+            "paid_price_rows": 111211,
+            "avg_bid": 227.0,
+            "avg_paid": 104.1548947496201,
+            "win_rate": 0.5944533587753155
+          },
+          {
+            "advertiser": "3427",
+            "exchange": "2",
+            "bid_requests": 5831743,
+            "observed_wins": 133382,
+            "matched_wins": 133382,
+            "bid_price_rows": 133625,
+            "paid_price_rows": 133625,
+            "avg_bid": 238.0,
+            "avg_paid": 78.10134331150608,
+            "win_rate": 0.0228717211989623
+          },
+          {
+            "advertiser": "3427",
+            "exchange": "3",
+            "bid_requests": 704943,
+            "observed_wins": 138475,
+            "matched_wins": 138475,
+            "bid_price_rows": 138553,
+            "paid_price_rows": 138553,
+            "avg_bid": 241.0,
+            "avg_paid": 72.17607702467647,
+            "win_rate": 0.19643432164018934
+          },
+          {
+            "advertiser": "3476",
+            "exchange": "1",
+            "bid_requests": 164296,
+            "observed_wins": 89978,
+            "matched_wins": 89978,
+            "bid_price_rows": 90067,
+            "paid_price_rows": 90067,
+            "avg_bid": 238.0,
+            "avg_paid": 95.63502725748609,
+            "win_rate": 0.547657885767152
+          },
+          {
+            "advertiser": "3476",
+            "exchange": "2",
+            "bid_requests": 178352,
+            "observed_wins": 99886,
+            "matched_wins": 99886,
+            "bid_price_rows": 99989,
+            "paid_price_rows": 99989,
+            "avg_bid": 249.0,
+            "avg_paid": 75.91146026062867,
+            "win_rate": 0.5600497891809455
+          },
+          {
+            "advertiser": "3476",
+            "exchange": "3",
+            "bid_requests": 678348,
+            "observed_wins": 109240,
+            "matched_wins": 109240,
+            "bid_price_rows": 109329,
+            "paid_price_rows": 109329,
+            "avg_bid": 254.0,
+            "avg_paid": 77.73957504413285,
+            "win_rate": 0.16103828713285806
+          }
+        ]
+      }
+    },
+    {
+      "logs": {
+        "imp": {
+          "input_rows": 1920370,
+          "selected_rows": 1920370,
+          "missing_hours": [],
+          "valid_event_rows": 1920370,
+          "invalid_event_rows": 0,
+          "daily_rows": 1920370,
+          "hourly_rows": 1920370
+        },
+        "clk": {
+          "input_rows": 1779,
+          "selected_rows": 1779,
+          "missing_hours": [],
+          "valid_event_rows": 1779,
+          "invalid_event_rows": 0,
+          "daily_rows": 1779,
+          "hourly_rows": 1779
+        },
+        "conv": {
+          "input_rows": 150,
+          "selected_rows": 150,
+          "missing_hours": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            13,
+            15,
+            17,
+            18,
+            19,
+            20,
+            21
+          ],
+          "valid_event_rows": 150,
+          "invalid_event_rows": 0,
+          "daily_rows": 124,
+          "hourly_rows": 124
+        }
+      },
+      "reconciliation": "passed",
+      "above_bid_payments": 35640,
+      "rows_by_step": {
+        "ingest": {
+          "imp": {
+            "read": 1920370,
+            "written": 1920370
+          },
+          "clk": {
+            "read": 1779,
+            "written": 1779
+          },
+          "conv": {
+            "read": 150,
+            "written": 150
+          }
+        },
+        "clean": {
+          "imp": {
+            "read": 1920370,
+            "written": 1920370
+          },
+          "clk": {
+            "read": 1779,
+            "written": 1779
+          },
+          "conv": {
+            "read": 150,
+            "written": 150
+          }
+        },
+        "model": {
+          "read": {
+            "imp": 1920370,
+            "clk": 1779,
+            "conv": 150
+          },
+          "written": {
+            "daily": 5,
+            "hourly": 94
+          }
+        },
+        "auction": {
+          "read": 5610729,
+          "written": 15
+        },
+        "load": {
+          "daily": {
+            "read": 5,
+            "written": 5
+          },
+          "hourly": {
+            "read": 94,
+            "written": 94
+          }
+        }
+      },
+      "validation": {
+        "inputs": "passed",
+        "clean": "passed",
+        "coverage": "passed"
+      },
+      "run_id": "9c2696a1-db5c-4d61-b518-ceb8f5f5973d",
+      "started_at": "2026-12-02T17:35:49.887429+00:00",
+      "finished_at": "2026-12-02T17:36:54.960977+00:00",
+      "duration_seconds": 65.072419,
+      "error_type": null,
+      "reused_run_id": null,
+      "stage": "complete",
+      "date": "2013-06-10",
+      "status": "passed",
+      "last_success": "2026-12-02T17:36:54.960977+00:00",
+      "auction": {
+        "input_rows": 5610729,
+        "missing_hours": [],
+        "rows": [
+          {
+            "advertiser": "1458",
+            "exchange": "1",
+            "bid_requests": 173806,
+            "observed_wins": 146579,
+            "matched_wins": 146579,
+            "bid_price_rows": 147039,
+            "paid_price_rows": 147039,
+            "avg_bid": 300.0,
+            "avg_paid": 68.42949149545359,
+            "win_rate": 0.8433483308976675
+          },
+          {
+            "advertiser": "1458",
+            "exchange": "2",
+            "bid_requests": 246627,
+            "observed_wins": 129322,
+            "matched_wins": 129322,
+            "bid_price_rows": 129600,
+            "paid_price_rows": 129600,
+            "avg_bid": 300.0,
+            "avg_paid": 78.93036265432099,
+            "win_rate": 0.5243627015695768
+          },
+          {
+            "advertiser": "1458",
+            "exchange": "3",
+            "bid_requests": 1131486,
+            "observed_wins": 157508,
+            "matched_wins": 157508,
+            "bid_price_rows": 157601,
+            "paid_price_rows": 157601,
+            "avg_bid": 300.0,
+            "avg_paid": 63.532274541405194,
+            "win_rate": 0.13920455047609956
+          },
+          {
+            "advertiser": "3358",
+            "exchange": "1",
+            "bid_requests": 513526,
+            "observed_wins": 254324,
+            "matched_wins": 254324,
+            "bid_price_rows": 258790,
+            "paid_price_rows": 258790,
+            "avg_bid": 227.0,
+            "avg_paid": 100.15495189149503,
+            "win_rate": 0.495250483909286
+          },
+          {
+            "advertiser": "3358",
+            "exchange": "2",
+            "bid_requests": 265982,
+            "observed_wins": 60600,
+            "matched_wins": 60600,
+            "bid_price_rows": 60729,
+            "paid_price_rows": 60729,
+            "avg_bid": 238.0,
+            "avg_paid": 66.80445915460488,
+            "win_rate": 0.2278349662759134
+          },
+          {
+            "advertiser": "3358",
+            "exchange": "3",
+            "bid_requests": 410022,
+            "observed_wins": 143964,
+            "matched_wins": 143964,
+            "bid_price_rows": 144023,
+            "paid_price_rows": 144023,
+            "avg_bid": 241.0,
+            "avg_paid": 70.09914388674031,
+            "win_rate": 0.3511128671144475
+          },
+          {
+            "advertiser": "3386",
+            "exchange": "1",
+            "bid_requests": 126550,
+            "observed_wins": 82454,
+            "matched_wins": 82454,
+            "bid_price_rows": 83676,
+            "paid_price_rows": 83676,
+            "avg_bid": 300.0,
+            "avg_paid": 126.51896601175964,
+            "win_rate": 0.6515527459502173
+          },
+          {
+            "advertiser": "3386",
+            "exchange": "2",
+            "bid_requests": 237075,
+            "observed_wins": 133448,
+            "matched_wins": 133448,
+            "bid_price_rows": 133728,
+            "paid_price_rows": 133728,
+            "avg_bid": 300.0,
+            "avg_paid": 78.42832465900933,
+            "win_rate": 0.5628935990720236
+          },
+          {
+            "advertiser": "3386",
+            "exchange": "3",
+            "bid_requests": 1022873,
+            "observed_wins": 168243,
+            "matched_wins": 168243,
+            "bid_price_rows": 168362,
+            "paid_price_rows": 168362,
+            "avg_bid": 300.0,
+            "avg_paid": 59.43747995390884,
+            "win_rate": 0.16448082997595986
+          },
+          {
+            "advertiser": "3427",
+            "exchange": "1",
+            "bid_requests": 166312,
+            "observed_wins": 99010,
+            "matched_wins": 99010,
+            "bid_price_rows": 100409,
+            "paid_price_rows": 100409,
+            "avg_bid": 227.0,
+            "avg_paid": 110.16602097421546,
+            "win_rate": 0.5953268555486074
+          },
+          {
+            "advertiser": "3427",
+            "exchange": "2",
+            "bid_requests": 252848,
+            "observed_wins": 127581,
+            "matched_wins": 127581,
+            "bid_price_rows": 127771,
+            "paid_price_rows": 127771,
+            "avg_bid": 238.0,
+            "avg_paid": 79.53462835854772,
+            "win_rate": 0.5045758716699361
+          },
+          {
+            "advertiser": "3427",
+            "exchange": "3",
+            "bid_requests": 414464,
+            "observed_wins": 143572,
+            "matched_wins": 143572,
+            "bid_price_rows": 143644,
+            "paid_price_rows": 143644,
+            "avg_bid": 241.0,
+            "avg_paid": 69.67461919746039,
+            "win_rate": 0.3464040302655961
+          },
+          {
+            "advertiser": "3476",
+            "exchange": "1",
+            "bid_requests": 116444,
+            "observed_wins": 74083,
+            "matched_wins": 74083,
+            "bid_price_rows": 74192,
+            "paid_price_rows": 74192,
+            "avg_bid": 238.0,
+            "avg_paid": 96.45173334052188,
+            "win_rate": 0.6362113977534265
+          },
+          {
+            "advertiser": "3476",
+            "exchange": "2",
+            "bid_requests": 164653,
+            "observed_wins": 86601,
+            "matched_wins": 86601,
+            "bid_price_rows": 86651,
+            "paid_price_rows": 86651,
+            "avg_bid": 249.0,
+            "avg_paid": 73.82259870053433,
+            "win_rate": 0.5259606566536899
+          },
+          {
+            "advertiser": "3476",
+            "exchange": "3",
+            "bid_requests": 368061,
+            "observed_wins": 104096,
+            "matched_wins": 104096,
+            "bid_price_rows": 104155,
+            "paid_price_rows": 104155,
+            "avg_bid": 254.0,
+            "avg_paid": 67.78658729777734,
+            "win_rate": 0.28282268428331175
+          }
+        ]
+      }
+    },
+    {
+      "logs": {
+        "imp": {
+          "input_rows": 1745722,
+          "selected_rows": 1745722,
+          "missing_hours": [],
+          "valid_event_rows": 1745722,
+          "invalid_event_rows": 0,
+          "daily_rows": 1745722,
+          "hourly_rows": 1745722
+        },
+        "clk": {
+          "input_rows": 1593,
+          "selected_rows": 1593,
+          "missing_hours": [],
+          "valid_event_rows": 1593,
+          "invalid_event_rows": 0,
+          "daily_rows": 1593,
+          "hourly_rows": 1593
+        },
+        "conv": {
+          "input_rows": 61,
+          "selected_rows": 61,
+          "missing_hours": [
+            14,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23
+          ],
+          "valid_event_rows": 61,
+          "invalid_event_rows": 0,
+          "daily_rows": 52,
+          "hourly_rows": 52
+        }
+      },
+      "reconciliation": "passed",
+      "above_bid_payments": 27374,
+      "rows_by_step": {
+        "ingest": {
+          "imp": {
+            "read": 1745722,
+            "written": 1745722
+          },
+          "clk": {
+            "read": 1593,
+            "written": 1593
+          },
+          "conv": {
+            "read": 61,
+            "written": 61
+          }
+        },
+        "clean": {
+          "imp": {
+            "read": 1745722,
+            "written": 1745722
+          },
+          "clk": {
+            "read": 1593,
+            "written": 1593
+          },
+          "conv": {
+            "read": 61,
+            "written": 61
+          }
+        },
+        "model": {
+          "read": {
+            "imp": 1745722,
+            "clk": 1593,
+            "conv": 61
+          },
+          "written": {
+            "daily": 5,
+            "hourly": 110
+          }
+        },
+        "auction": {
+          "read": 5094845,
+          "written": 15
+        },
+        "load": {
+          "daily": {
+            "read": 5,
+            "written": 5
+          },
+          "hourly": {
+            "read": 110,
+            "written": 110
+          }
+        }
+      },
+      "validation": {
+        "inputs": "passed",
+        "clean": "passed",
+        "coverage": "passed"
+      },
+      "run_id": "459bebcf-6da4-416f-ae8c-0132aba81e92",
+      "started_at": "2026-12-02T17:36:55.165793+00:00",
+      "finished_at": "2026-12-02T17:37:57.544785+00:00",
+      "duration_seconds": 62.377925,
+      "error_type": null,
+      "reused_run_id": null,
+      "stage": "complete",
+      "date": "2013-06-11",
+      "status": "passed",
+      "last_success": "2026-12-02T17:37:57.544785+00:00",
+      "auction": {
+        "input_rows": 5094845,
+        "missing_hours": [],
+        "rows": [
+          {
+            "advertiser": "1458",
+            "exchange": "1",
+            "bid_requests": 187556,
+            "observed_wins": 154043,
+            "matched_wins": 154043,
+            "bid_price_rows": 154525,
+            "paid_price_rows": 154525,
+            "avg_bid": 300.0,
+            "avg_paid": 65.48443941109853,
+            "win_rate": 0.8213173665465248
+          },
+          {
+            "advertiser": "1458",
+            "exchange": "2",
+            "bid_requests": 211614,
+            "observed_wins": 129298,
+            "matched_wins": 129298,
+            "bid_price_rows": 129601,
+            "paid_price_rows": 129601,
+            "avg_bid": 300.0,
+            "avg_paid": 78.18185044868481,
+            "win_rate": 0.6110087234303968
+          },
+          {
+            "advertiser": "1458",
+            "exchange": "3",
+            "bid_requests": 1086214,
+            "observed_wins": 153307,
+            "matched_wins": 153307,
+            "bid_price_rows": 153394,
+            "paid_price_rows": 153394,
+            "avg_bid": 300.0,
+            "avg_paid": 65.57266907440969,
+            "win_rate": 0.14113885477447355
+          },
+          {
+            "advertiser": "3358",
+            "exchange": "1",
+            "bid_requests": 253445,
+            "observed_wins": 132947,
+            "matched_wins": 132947,
+            "bid_price_rows": 134633,
+            "paid_price_rows": 134633,
+            "avg_bid": 227.0,
+            "avg_paid": 117.44598278282442,
+            "win_rate": 0.5245595691372882
+          },
+          {
+            "advertiser": "3358",
+            "exchange": "2",
+            "bid_requests": 41733,
+            "observed_wins": 25950,
+            "matched_wins": 25950,
+            "bid_price_rows": 25999,
+            "paid_price_rows": 25999,
+            "avg_bid": 238.0,
+            "avg_paid": 78.11131197353744,
+            "win_rate": 0.6218100783552585
+          },
+          {
+            "advertiser": "3358",
+            "exchange": "3",
+            "bid_requests": 294566,
+            "observed_wins": 77179,
+            "matched_wins": 77179,
+            "bid_price_rows": 77212,
+            "paid_price_rows": 77212,
+            "avg_bid": 241.0,
+            "avg_paid": 71.1952287209242,
+            "win_rate": 0.26200919318590743
+          },
+          {
+            "advertiser": "3386",
+            "exchange": "1",
+            "bid_requests": 153291,
+            "observed_wins": 103914,
+            "matched_wins": 103912,
+            "bid_price_rows": 105309,
+            "paid_price_rows": 105309,
+            "avg_bid": 300.0,
+            "avg_paid": 110.3262114349201,
+            "win_rate": null
+          },
+          {
+            "advertiser": "3386",
+            "exchange": "2",
+            "bid_requests": 232099,
+            "observed_wins": 143033,
+            "matched_wins": 143033,
+            "bid_price_rows": 143320,
+            "paid_price_rows": 143320,
+            "avg_bid": 300.0,
+            "avg_paid": 79.1477951437343,
+            "win_rate": 0.6162585793131379
+          },
+          {
+            "advertiser": "3386",
+            "exchange": "3",
+            "bid_requests": 1061645,
+            "observed_wins": 163547,
+            "matched_wins": 163547,
+            "bid_price_rows": 163646,
+            "paid_price_rows": 163646,
+            "avg_bid": 300.0,
+            "avg_paid": 61.142178849467754,
+            "win_rate": 0.15405055362197345
+          },
+          {
+            "advertiser": "3427",
+            "exchange": "1",
+            "bid_requests": 142136,
+            "observed_wins": 91834,
+            "matched_wins": 91834,
+            "bid_price_rows": 93188,
+            "paid_price_rows": 93188,
+            "avg_bid": 227.0,
+            "avg_paid": 107.38638022062926,
+            "win_rate": 0.6460995103281364
+          },
+          {
+            "advertiser": "3427",
+            "exchange": "2",
+            "bid_requests": 253949,
+            "observed_wins": 146915,
+            "matched_wins": 146914,
+            "bid_price_rows": 147148,
+            "paid_price_rows": 147148,
+            "avg_bid": 238.0,
+            "avg_paid": 74.01253839671624,
+            "win_rate": null
+          },
+          {
+            "advertiser": "3427",
+            "exchange": "3",
+            "bid_requests": 477967,
+            "observed_wins": 139129,
+            "matched_wins": 139129,
+            "bid_price_rows": 139188,
+            "paid_price_rows": 139188,
+            "avg_bid": 241.0,
+            "avg_paid": 71.99576831336034,
+            "win_rate": 0.2910849493793505
+          },
+          {
+            "advertiser": "3476",
+            "exchange": "1",
+            "bid_requests": 125509,
+            "observed_wins": 78692,
+            "matched_wins": 78692,
+            "bid_price_rows": 78782,
+            "paid_price_rows": 78782,
+            "avg_bid": 238.0,
+            "avg_paid": 94.07040948439999,
+            "win_rate": 0.626982925527253
+          },
+          {
+            "advertiser": "3476",
+            "exchange": "2",
+            "bid_requests": 139083,
+            "observed_wins": 92346,
+            "matched_wins": 92346,
+            "bid_price_rows": 92440,
+            "paid_price_rows": 92440,
+            "avg_bid": 249.0,
+            "avg_paid": 71.66213760276936,
+            "win_rate": 0.6639632449688315
+          },
+          {
+            "advertiser": "3476",
+            "exchange": "3",
+            "bid_requests": 434038,
+            "observed_wins": 107242,
+            "matched_wins": 107242,
+            "bid_price_rows": 107337,
+            "paid_price_rows": 107337,
+            "avg_bid": 254.0,
+            "avg_paid": 69.12808258102984,
+            "win_rate": 0.2470797487777568
+          }
+        ]
+      }
+    },
+    {
+      "logs": {
+        "imp": {
+          "input_rows": 1657338,
+          "selected_rows": 1657338,
+          "missing_hours": [],
+          "valid_event_rows": 1657338,
+          "invalid_event_rows": 0,
+          "daily_rows": 1657338,
+          "hourly_rows": 1657338
+        },
+        "clk": {
+          "input_rows": 1607,
+          "selected_rows": 1607,
+          "missing_hours": [],
+          "valid_event_rows": 1607,
+          "invalid_event_rows": 0,
+          "daily_rows": 1607,
+          "hourly_rows": 1607
+        },
+        "conv": {
+          "input_rows": 106,
+          "selected_rows": 106,
+          "missing_hours": [
+            5,
+            6,
+            7,
+            8,
+            9,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23
+          ],
+          "valid_event_rows": 106,
+          "invalid_event_rows": 0,
+          "daily_rows": 96,
+          "hourly_rows": 96
+        }
+      },
+      "reconciliation": "passed",
+      "above_bid_payments": 25823,
+      "rows_by_step": {
+        "ingest": {
+          "imp": {
+            "read": 1657338,
+            "written": 1657338
+          },
+          "clk": {
+            "read": 1607,
+            "written": 1607
+          },
+          "conv": {
+            "read": 106,
+            "written": 106
+          }
+        },
+        "clean": {
+          "imp": {
+            "read": 1657338,
+            "written": 1657338
+          },
+          "clk": {
+            "read": 1607,
+            "written": 1607
+          },
+          "conv": {
+            "read": 106,
+            "written": 106
+          }
+        },
+        "model": {
+          "read": {
+            "imp": 1657338,
+            "clk": 1607,
+            "conv": 106
+          },
+          "written": {
+            "daily": 5,
+            "hourly": 99
+          }
+        },
+        "auction": {
+          "read": 4756422,
+          "written": 15
+        },
+        "load": {
+          "daily": {
+            "read": 5,
+            "written": 5
+          },
+          "hourly": {
+            "read": 99,
+            "written": 99
+          }
+        }
+      },
+      "validation": {
+        "inputs": "passed",
+        "clean": "passed",
+        "coverage": "passed"
+      },
+      "run_id": "fff4579f-1bbd-438f-82bb-850d84ed6150",
+      "started_at": "2026-12-02T17:38:58.430390+00:00",
+      "finished_at": "2026-12-02T17:38:58.447446+00:00",
+      "duration_seconds": 0.017008,
+      "error_type": null,
+      "reused_run_id": "42c7de62-5cf1-4928-9d40-c38feb0ddf87",
+      "stage": "complete",
+      "date": "2013-06-12",
+      "status": "reused",
+      "last_success": "2026-12-02T17:38:55.165196+00:00",
+      "auction": {
+        "input_rows": 4756422,
+        "missing_hours": [],
+        "rows": [
+          {
+            "advertiser": "1458",
+            "exchange": "1",
+            "bid_requests": 192951,
+            "observed_wins": 160702,
+            "matched_wins": 160702,
+            "bid_price_rows": 161201,
+            "paid_price_rows": 161201,
+            "avg_bid": 300.0,
+            "avg_paid": 62.17895670622391,
+            "win_rate": 0.8328643023358262
+          },
+          {
+            "advertiser": "1458",
+            "exchange": "2",
+            "bid_requests": 224002,
+            "observed_wins": 133711,
+            "matched_wins": 133711,
+            "bid_price_rows": 133961,
+            "paid_price_rows": 133961,
+            "avg_bid": 300.0,
+            "avg_paid": 76.66478303386806,
+            "win_rate": 0.596918777510915
+          },
+          {
+            "advertiser": "1458",
+            "exchange": "3",
+            "bid_requests": 1020904,
+            "observed_wins": 152237,
+            "matched_wins": 152237,
+            "bid_price_rows": 152331,
+            "paid_price_rows": 152331,
+            "avg_bid": 300.0,
+            "avg_paid": 65.6708023974109,
+            "win_rate": 0.1491197997069264
+          },
+          {
+            "advertiser": "3358",
+            "exchange": "1",
+            "bid_requests": 445867,
+            "observed_wins": 216793,
+            "matched_wins": 216793,
+            "bid_price_rows": 219600,
+            "paid_price_rows": 219600,
+            "avg_bid": 227.0,
+            "avg_paid": 110.8587568306011,
+            "win_rate": 0.4862279558702483
+          },
+          {
+            "advertiser": "3358",
+            "exchange": "2",
+            "bid_requests": 72850,
+            "observed_wins": 40895,
+            "matched_wins": 40895,
+            "bid_price_rows": 40988,
+            "paid_price_rows": 40988,
+            "avg_bid": 238.0,
+            "avg_paid": 73.34083146286719,
+            "win_rate": 0.5613589567604668
+          },
+          {
+            "advertiser": "3358",
+            "exchange": "3",
+            "bid_requests": 294534,
+            "observed_wins": 74683,
+            "matched_wins": 74683,
+            "bid_price_rows": 74722,
+            "paid_price_rows": 74722,
+            "avg_bid": 241.0,
+            "avg_paid": 69.12331040389711,
+            "win_rate": 0.25356325585501166
+          },
+          {
+            "advertiser": "3386",
+            "exchange": "1",
+            "bid_requests": 135711,
+            "observed_wins": 94533,
+            "matched_wins": 94533,
+            "bid_price_rows": 95881,
+            "paid_price_rows": 95881,
+            "avg_bid": 300.0,
+            "avg_paid": 110.30425214588918,
+            "win_rate": 0.6965758118354445
+          },
+          {
+            "advertiser": "3386",
+            "exchange": "2",
+            "bid_requests": 221361,
+            "observed_wins": 136294,
+            "matched_wins": 136294,
+            "bid_price_rows": 136572,
+            "paid_price_rows": 136572,
+            "avg_bid": 300.0,
+            "avg_paid": 78.4842573880444,
+            "win_rate": 0.6157091809306969
+          },
+          {
+            "advertiser": "3386",
+            "exchange": "3",
+            "bid_requests": 1105562,
+            "observed_wins": 160348,
+            "matched_wins": 160348,
+            "bid_price_rows": 160448,
+            "paid_price_rows": 160448,
+            "avg_bid": 300.0,
+            "avg_paid": 62.852918079377744,
+            "win_rate": 0.14503754651480424
+          },
+          {
+            "advertiser": "3427",
+            "exchange": "1",
+            "bid_requests": 166902,
+            "observed_wins": 109793,
+            "matched_wins": 109793,
+            "bid_price_rows": 111615,
+            "paid_price_rows": 111615,
+            "avg_bid": 227.0,
+            "avg_paid": 97.18080007167495,
+            "win_rate": 0.6578291452469114
+          },
+          {
+            "advertiser": "3427",
+            "exchange": "2",
+            "bid_requests": 236257,
+            "observed_wins": 142754,
+            "matched_wins": 142754,
+            "bid_price_rows": 143022,
+            "paid_price_rows": 143022,
+            "avg_bid": 238.0,
+            "avg_paid": 75.45637734054901,
+            "win_rate": 0.6042318322843344
+          },
+          {
+            "advertiser": "3427",
+            "exchange": "3",
+            "bid_requests": 457010,
+            "observed_wins": 135713,
+            "matched_wins": 135713,
+            "bid_price_rows": 135761,
+            "paid_price_rows": 135761,
+            "avg_bid": 241.0,
+            "avg_paid": 73.77144393456147,
+            "win_rate": 0.2969584910614647
+          },
+          {
+            "advertiser": "3476",
+            "exchange": "1",
+            "bid_requests": 42209,
+            "observed_wins": 27162,
+            "matched_wins": 27162,
+            "bid_price_rows": 27211,
+            "paid_price_rows": 27211,
+            "avg_bid": 238.0,
+            "avg_paid": 88.2364484950939,
+            "win_rate": 0.6435120471937265
+          },
+          {
+            "advertiser": "3476",
+            "exchange": "2",
+            "bid_requests": 39780,
+            "observed_wins": 28770,
+            "matched_wins": 28770,
+            "bid_price_rows": 28829,
+            "paid_price_rows": 28829,
+            "avg_bid": 249.0,
+            "avg_paid": 70.87630510943842,
+            "win_rate": 0.7232277526395173
+          },
+          {
+            "advertiser": "3476",
+            "exchange": "3",
+            "bid_requests": 100522,
+            "observed_wins": 35156,
+            "matched_wins": 35156,
+            "bid_price_rows": 35196,
+            "paid_price_rows": 35196,
+            "avg_bid": 254.0,
+            "avg_paid": 64.75758608932833,
+            "win_rate": 0.3497343865024572
+          }
+        ]
+      }
+    }
+  ],
+  "monitoring": {
+    "version": 1,
+    "source": "replay_run_journals",
+    "load_target": "local_duckdb",
+    "exported_at": "2026-12-02T17:38:58.836014+00:00"
+  },
+  "evaluation": {
+    "offline_passed": 33,
+    "offline_cases": 33,
+    "promptfoo_pass_rate": null,
+    "judge_agreement": null,
+    "human_labels": 0,
+    "required_labels": 20,
+    "requests": 0,
+    "judge_decisions": 0,
+    "judge_pass_rate": null,
+    "withheld_rate": null,
+    "fallback_rate": null,
+    "by_day": [],
+    "log_window": null
+  },
+  "operational": null
+}

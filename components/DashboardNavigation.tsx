@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { href, type Filters as Selection } from "@/lib/metrics";
 
-type Route = "/" | "/pacing" | "/auction" | "/changes" | "/ask";
+type Route = "/" | "/pacing" | "/auction" | "/changes" | "/ask" | "/definitions";
 
 export default function DashboardNavigation({ route, value }: { route: Route; value?: Selection }) {
   const destination = (path: Route) => value ? href(path, value) : path;
@@ -14,7 +14,7 @@ export default function DashboardNavigation({ route, value }: { route: Route; va
           aria-current={route === "/" ? "page" : undefined}
           href={destination("/")}
         >
-          Performance
+          Overview
         </Link>
         <Link
           aria-current={route === "/pacing" ? "page" : undefined}
@@ -39,6 +39,9 @@ export default function DashboardNavigation({ route, value }: { route: Route; va
           href={destination("/ask")}
         >
           Ask the Data
+        </Link>
+        <Link aria-current={route === "/definitions" ? "page" : undefined} href="/definitions">
+          Metric definitions
         </Link>
       </nav>
   );

@@ -1,13 +1,16 @@
+import { campaignLabel, fmt, percent } from "./metrics.ts";
+
 /** Presentation only: accepts the approved canonical answer; never judges claims. */
-export type AnswerItem = { label: string; value: string };
+export type AnswerItem = { label: string; value: string; evidence?: number; row?: number };
 export function metricLabel(column: string): string {
   const metrics: Record<string, string> = {
     clicks: "Clicks", impressions: "Impressions", conversions: "Conversions",
-    recorded_cost: "Recorded cost (scaled units)", ctr_percent: "CTR (%)",
-    avg_bid: "Average bid (scaled units)", avg_paid: "Average paid price (scaled units)",
-    advertiser_id: "Advertiser", event_date: "Date", event_hour: "Recorded hour",
+    recorded_cost: "Recorded cost (scaled units)", ctr_percent: "CTR",
+    avg_bid: "Average bid (raw price units)", avg_paid: "Average paid price (raw price units)",
+    advertiser_id: "Campaign", event_date: "Date", event_hour: "Recorded hour",
     paying_above_bid_rows: "Prices above bid", unusable_paying_price_rows: "Unusable paying prices",
   };
+  if (isCtrColumn(column)) return "CTR";
   if (metrics[column]) return metrics[column];
   for (const metric of ["clicks", "impressions", "conversions", "recorded_cost"]) {
     const label = metrics[metric];
@@ -22,15 +25,37 @@ export function formatExactValue(value: string): string {
   const [integer, decimal] = value.split(".");
   return integer.replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (decimal === undefined ? "" : `.${decimal}`);
 }
-export function answerItems(answer: string): AnswerItem[] | null {
+export function isCtrColumn(column: string): boolean {
+  return column === "ctr" || column === "ctr_percent";
+}
+
+export function formatMetricValue(column: string, value: string): string {
+  if (column === "advertiser_id") return campaignLabel(value);
+  if (column === "event_hour" && /^\d{1,2}$/.test(value)) return `${value.padStart(2, "0")}:00`;
+  if (!/^[+-]?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i.test(value)) return value;
+
+  const number = Number(value);
+  if (isCtrColumn(column)) return Number.isFinite(number) ? percent(number) : value;
+  if (column.includes("recorded_cost") && /^[+-]?\d+(?:\.\d+)?$/.test(value)) {
+    // Round display units without losing any digits in a database decimal.
+    const [integer, fraction] = value.replace(/^[+-]/, "").split(".");
+    const rounded = BigInt(integer) + BigInt(fraction && fraction[0] >= "5" ? 1 : 0);
+    return formatExactValue(`${value.startsWith("-") && rounded !== BigInt(0) ? "-" : ""}${rounded}`);
+  }
+  if (column.includes("recorded_cost") && Number.isFinite(number)) return fmt(number);
+  if (Number.isFinite(number) && ["avg_bid", "avg_paid", "cpc", "cpm", "cpa"].includes(column)) return fmt(number, 1);
+  return formatExactValue(value);
+}
+
+export function answerItems(answer: string, includeReferences = false): AnswerItem[] | null {
   const text = answer.replace(/; Results may be incomplete at the row limit\.$/, "");
   const parts = text.split("; ");
   if (!parts.length || parts.length > 10) return null;
   const items: AnswerItem[] = [];
   for (const part of parts) {
-    const match = /^([a-z_][a-z0-9_]{0,62}) = ([+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|\d{4}-\d{2}-\d{2}) \(evidence [1-5], row [1-9]\d{0,3}\)$/.exec(part);
+    const match = /^([a-z_][a-z0-9_]{0,62}) = ([+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|\d{4}-\d{2}-\d{2}) \(evidence ([1-5]), row ([1-9]\d{0,3})\)$/.exec(part);
     if (!match) return null;
-    items.push({ label: metricLabel(match[1]), value: formatExactValue(match[2]) });
+    items.push({ label: metricLabel(match[1]), value: formatMetricValue(match[1], match[2]), ...(includeReferences ? { evidence: Number(match[3]), row: Number(match[4]) } : {}) });
   }
   return items;
 }

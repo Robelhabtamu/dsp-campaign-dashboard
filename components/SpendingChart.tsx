@@ -1,4 +1,5 @@
 "use client";
+import { fmt } from "@/lib/metrics";
 import {
   ResponsiveContainer,
   LineChart,
@@ -36,9 +37,7 @@ export default function SpendingChart({
             />
             <Tooltip
               formatter={(v, name) => [
-                Number(v).toLocaleString("en-US", {
-                  maximumFractionDigits: 3,
-                }) + " scaled units",
+                `${fmt(Number(v))} scaled units`,
                 name,
               ]}
             />

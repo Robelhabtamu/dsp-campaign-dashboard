@@ -1,5 +1,5 @@
 import DashboardNavigation from "@/components/DashboardNavigation";
-import { ids, type Filters as Selection } from "@/lib/metrics";
+import { campaignLabel, ids, type Filters as Selection } from "@/lib/metrics";
 export default function Filters({
   value,
   dates,
@@ -30,7 +30,7 @@ export default function Filters({
             <option value="all">All campaigns</option>
             {campaignIds.map((id) => (
               <option key={id} value={id}>
-                Advertiser {id}
+                {campaignLabel(id)}
               </option>
             ))}
           </select>

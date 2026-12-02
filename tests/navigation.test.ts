@@ -21,7 +21,7 @@ test("Ask navigation provides all five routes without filters or a backend", () 
   const html = renderToStaticMarkup(React.createElement(Navigation, { route: "/ask" }));
   for (const path of ["/", "/pacing", "/auction", "/changes", "/ask"]) assert.ok(html.includes(`href="${path}"`));
   assert.ok(html.includes('aria-current="page" href="/ask"'));
-  assert.ok(html.includes("Performance"));
+  assert.ok(html.includes("Overview"));
 });
 test("shared navigation preserves reporting selection when supplied", () => {
   const html = renderToStaticMarkup(React.createElement(Navigation, { route: "/auction", value: { campaign: "1458", from: "2013-06-06", to: "2013-06-08" } }));

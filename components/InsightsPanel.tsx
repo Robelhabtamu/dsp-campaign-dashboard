@@ -1,3 +1,4 @@
+import { ctrDefinition, fmt, percent } from "../lib/metrics";
 import { insightDefinitions, type InsightsState } from "../lib/insights";
 
 export default function InsightsPanel({ state }: { state: InsightsState }) {
@@ -13,7 +14,7 @@ export default function InsightsPanel({ state }: { state: InsightsState }) {
         <p className="text-xs">{item.source === "database" ? "Source: approved campaign marts" : "SYNTHETIC TEST FIXTURE — not live observations"}</p>
         <p className="text-xs">Advertisers: {item.campaigns.join(", ")}</p>
         <table className="w-full text-sm my-3"><caption className="text-left">Approved supporting values</caption><thead><tr><th scope="col">Metric</th><th scope="col">Current</th><th scope="col">Previous</th></tr></thead>
-          <tbody>{insightDefinitions[item.kind].metrics.map(metric => <tr key={metric}><th scope="row" className="text-left">{metric.replaceAll("_", " ")}</th>{["current", "previous"].map(window => <td key={window}>{new Intl.NumberFormat("en-US", { maximumFractionDigits: 6 }).format(item.values[`${window}_${metric}`])}{metric.endsWith("percent") ? "%" : ""}</td>)}</tr>)}</tbody></table>
+          <tbody>{insightDefinitions[item.kind].metrics.map(metric => <tr key={metric}><th scope="row" className="text-left">{metric.replaceAll("_", " ")}{metric === "ctr_percent" && <span className="block text-xs font-normal">{ctrDefinition}</span>}</th>{["current", "previous"].map(window => <td key={window}>{metric.endsWith("percent") ? percent(item.values[`${window}_${metric}`], metric === "ctr_percent" ? 3 : 1) : fmt(item.values[`${window}_${metric}`])}</td>)}</tr>)}</tbody></table>
         <details><summary className="cursor-pointer text-sm">Comparison windows and SQL evidence</summary>{item.provenance.map(p => <div key={p.window_name} className="mt-3 text-xs"><p>{p.window_name}: {p.window.join(" to ")} (inclusive)</p><p>{p.query_executed ? "Executed restricted query" : "Fixture query — not executed"}</p><pre className="overflow-auto whitespace-pre-wrap">{p.sql}</pre><p>Bound parameters: {JSON.stringify(p.parameters)}</p></div>)}</details>
       </article>)}</div>}
   </section>;

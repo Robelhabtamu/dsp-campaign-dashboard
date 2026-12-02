@@ -1,4 +1,6 @@
 "use client";
+
+import { campaignLabel, comparisonCtr, ctrComparisonRule, ctrDefinition, fmt, percent, ratio } from "@/lib/metrics";
 import {
   ResponsiveContainer,
   BarChart,
@@ -11,7 +13,6 @@ import {
   Line,
   Legend,
 } from "recharts";
-import { ratio } from "@/lib/metrics";
 type Row = {
   date: string;
   advertiser_id: string;
@@ -35,10 +36,10 @@ function group(rows: Row[], key: "date" | "advertiser_id") {
         ? members.reduce((n, r) => n + (r.cost ?? 0), 0)
         : null;
     return {
-      label,
+      label: key === "date" ? label : campaignLabel(label),
       impressions,
       cost,
-      rate: ratio(clicks, impressions, 100),
+      rate: comparisonCtr(clicks, impressions),
       cpc: ratio(cost, clicks),
     };
   });
@@ -114,14 +115,12 @@ export default function PerformanceInsights({ rows }: { rows: Row[] }) {
                   orientation="right"
                   width={75}
                   tickFormatter={(v) =>
-                    Number(v).toLocaleString("en-US", {
-                      maximumFractionDigits: 2,
-                    })
+                    fmt(Number(v), 1)
                   }
                 />
                 <Tooltip
                   formatter={(value, name) => [
-                    `${Number(value).toLocaleString("en-US", { maximumFractionDigits: 3 })} scaled units`,
+                    `${fmt(Number(value), name === "Cost per click (right axis)" ? 1 : 0)} scaled units`,
                     name,
                   ]}
                 />
@@ -152,7 +151,7 @@ export default function PerformanceInsights({ rows }: { rows: Row[] }) {
           <section className="panel" key={chart.id}>
             <h2 className="text-xl font-semibold">{chart.title}</h2>
             <p className="mt-2 text-sm text-slate-500">
-              {chart.unit} · unavailable values leave gaps.
+              {chart.unit} · unavailable values leave gaps. {chart.key === "rate" && `${ctrDefinition} ${ctrComparisonRule}`}
             </p>
             <div className="mt-5 h-64">
               <ResponsiveContainer width="100%" height="100%">
@@ -168,7 +167,7 @@ export default function PerformanceInsights({ rows }: { rows: Row[] }) {
                     width={75}
                     tickFormatter={(v) =>
                       chart.key === "rate"
-                        ? `${Number(v).toFixed(3)}%`
+                        ? percent(Number(v))
                         : Number(v).toLocaleString("en-US", {
                             notation: "compact",
                           })
@@ -177,10 +176,8 @@ export default function PerformanceInsights({ rows }: { rows: Row[] }) {
                   <Tooltip
                     formatter={(v) => [
                       chart.key === "rate"
-                        ? `${Number(v).toFixed(4)}%`
-                        : Number(v).toLocaleString("en-US", {
-                            maximumFractionDigits: 0,
-                          }),
+                        ? percent(Number(v))
+                        : fmt(Number(v)),
                       chart.title,
                     ]}
                   />

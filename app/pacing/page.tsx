@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { dailyRows } from "@/lib/data";
-import { days, filters, fmt, ids, pacing, type Params } from "@/lib/metrics";
+import { campaignLabel, days, filters, fmt, ids, pacing, type Params } from "@/lib/metrics";
 import Filters from "@/components/Filters";
 import { Cards } from "@/components/MetricsUI";
 import SpendingChart from "@/components/SpendingChart";
@@ -57,12 +57,12 @@ async function Pacing({ searchParams }: { searchParams: Promise<Params> }) {
           },
           {
             label: "Spending in selected range",
-            value: fmt(p.range, 3),
+            value: fmt(p.range),
             definition: `Recorded spending from ${f.from} through ${f.to}, in scaled units.`,
           },
           {
             label: "Cumulative spending",
-            value: fmt(p.cumulative, 3),
+            value: fmt(p.cumulative),
             definition: `Total spending from June 6 through ${f.to}, in scaled units.`,
           },
           {
@@ -70,13 +70,13 @@ async function Pacing({ searchParams }: { searchParams: Promise<Params> }) {
               p.remaining !== null && p.remaining < 0
                 ? "Amount over DEMO budget"
                 : "Remaining full campaign budget",
-            value: fmt(p.remaining === null ? null : Math.abs(p.remaining), 3),
+            value: fmt(p.remaining === null ? null : Math.abs(p.remaining)),
             definition:
               "How much of the DEMO budget is left, or how far spending has exceeded it. Scaled units.",
           },
           {
             label: "Expected cumulative spending",
-            value: fmt(p.planned, 3),
+            value: fmt(p.planned),
             definition:
               "Planned spending by the selected end date if the DEMO budget is spread evenly. Scaled units.",
           },
@@ -91,14 +91,13 @@ async function Pacing({ searchParams }: { searchParams: Promise<Params> }) {
                     : "On spending plan",
             value: fmt(
               p.difference === null ? null : Math.abs(p.difference),
-              3,
             ),
             definition:
               "How far spending is ahead of or behind the DEMO plan. Scaled units.",
           },
           {
             label: "DEMO budget used",
-            value: p.used === null ? "Unavailable" : `${fmt(p.used, 2)}%`,
+            value: p.used === null ? "Unavailable" : `${fmt(p.used, 1)}%`,
             definition:
               "Share of the full DEMO budget spent through the selected end date.",
           },
@@ -106,7 +105,7 @@ async function Pacing({ searchParams }: { searchParams: Promise<Params> }) {
             label: p.atEnd
               ? "Actual final spending"
               : "Estimated final spending",
-            value: fmt(p.final, 3),
+            value: fmt(p.final),
             definition: p.atEnd
               ? "Actual cumulative cost at campaign end. Scaled units."
               : "Estimated total if the spending pace since June 6 continues to campaign end. Scaled units.",
@@ -139,7 +138,7 @@ async function Pacing({ searchParams }: { searchParams: Promise<Params> }) {
                 {[
                   "Campaign",
                   "DEMO budget",
-                  "Range spending",
+                  "Selected period spending",
                   "Cumulative spending",
                   "Remaining / over budget",
                   "Planned cumulative",
@@ -158,23 +157,23 @@ async function Pacing({ searchParams }: { searchParams: Promise<Params> }) {
                 const s = pacing(rows, [id], f.from, f.to);
                 return (
                   <tr key={id}>
-                    <th scope="row">{id}</th>
+                    <th scope="row">{campaignLabel(id)}</th>
                     <td>{fmt(s.budget)}</td>
-                    <td>{fmt(s.range, 3)}</td>
-                    <td>{fmt(s.cumulative, 3)}</td>
+                    <td>{fmt(s.range)}</td>
+                    <td>{fmt(s.cumulative)}</td>
                     <td>
                       {s.remaining === null
                         ? "Unavailable"
-                        : `${fmt(Math.abs(s.remaining), 3)} ${s.remaining < 0 ? "over" : "remaining"}`}
+                        : `${fmt(Math.abs(s.remaining))} ${s.remaining < 0 ? "over" : "remaining"}`}
                     </td>
-                    <td>{fmt(s.planned, 3)}</td>
+                    <td>{fmt(s.planned)}</td>
                     <td>
                       {s.difference === null
                         ? "Unavailable"
-                        : `${fmt(Math.abs(s.difference), 3)} ${s.difference >= 0 ? "ahead" : "behind"}`}
+                        : `${fmt(Math.abs(s.difference))} ${s.difference >= 0 ? "ahead" : "behind"}`}
                     </td>
-                    <td>{fmt(s.used, 2)}</td>
-                    <td>{fmt(s.final, 3)}</td>
+                    <td>{fmt(s.used, 1)}</td>
+                    <td>{fmt(s.final)}</td>
                   </tr>
                 );
               })}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { fmt } from "@/lib/metrics";
 import {
   ResponsiveContainer,
   BarChart,
@@ -87,6 +88,7 @@ export default function HourlyChart({ data }: { data: HourlyMetric[] }) {
               tick={{ fill: "#64748b", fontSize: 12 }}
             />
             <Tooltip
+              formatter={(value, name) => [fmt(Number(value)), name]}
               contentStyle={{
                 backgroundColor: "#ffffff",
                 border: "1px solid #dbe3ed",

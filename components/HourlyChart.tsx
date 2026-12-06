@@ -35,9 +35,6 @@ export default function HourlyChart({ data }: { data: HourlyMetric[] }) {
           <h2 className="text-lg font-semibold text-slate-900">
             Activity by hour
           </h2>
-          <p className="mt-1 text-sm text-slate-500">
-            Summed events by recorded hour for the selected range.
-          </p>
         </div>
 
         <div
@@ -59,11 +56,9 @@ export default function HourlyChart({ data }: { data: HourlyMetric[] }) {
         </div>
       </div>
 
-      <p className="mt-3 text-sm text-slate-500">{label} · event counts</p>
       {data.some((row) => row[metric] === null) && (
         <p role="status" className="mt-3 text-sm text-amber-800">
-          {label} by hour is unavailable: hourly totals do not reconcile with
-          daily totals, or required campaign-day data is missing.
+          {label} by hour unavailable. Check coverage and daily reconciliation.
         </p>
       )}
       <div className="mt-6 h-72 w-full">
@@ -103,11 +98,11 @@ export default function HourlyChart({ data }: { data: HourlyMetric[] }) {
         </ResponsiveContainer>
       </div>
 
-      <p className="mt-3 text-xs text-slate-500">
-        Hours follow the source records; timezone is unconfirmed. Hours without
-        events count as zero only when campaign-day totals reconcile with the
-        daily data.
-      </p>
+      <p className="mt-2 text-xs text-slate-500">Recorded hour · source timezone unconfirmed</p>
+      <details className="evidence-disclosure copy-disclosure">
+        <summary>Hourly coverage</summary>
+        <p>Hours without events count as zero only when hourly and daily totals reconcile.</p>
+      </details>
     </section>
   );
 }

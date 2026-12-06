@@ -4,7 +4,7 @@ import { hourlyMetrics } from "@/lib/hourly";
 import { dailyRows } from "@/lib/data";
 import {
   campaignLabel,
-  cpa,
+  cpaDisplay,
   cpaRule,
   ctrDefinition,
   days,
@@ -71,11 +71,11 @@ async function Performance({
   const campaigns = f.campaign === "all" ? ids : [f.campaign];
   const heading = <header className="overview-heading">
     <h1>Campaign overview</h1>
-    <p>Event-date reporting · Recorded spend in scaled dataset units</p>
+    <p className="overview-source">Historical iPinYou data</p>
   </header>;
   if (!rows.length) return <>
     {heading}
-    <p className="workspace-status" role="status">No campaign data available. Daily metrics have not been loaded.</p>
+    <p className="workspace-status" role="status">No campaign data for this period.</p>
   </>;
   const controls = <>
     {heading}
@@ -84,6 +84,7 @@ async function Performance({
   </>;
   if (f.error) return controls;
   const t = summarize(rows, campaigns, f.from, f.to);
+  const acquisition = cpaDisplay(t.cost, t.conversions);
   const selectedDays = days(f.from, f.to);
   // Build every expected campaign/day, retaining missing coverage as null in charts.
   const chartRows = selectedDays.flatMap((date) =>
@@ -95,7 +96,7 @@ async function Performance({
         impressions: total.impressions,
         clicks: total.clicks,
         cost: total.cost,
-      conversions: total.conversions,
+        conversions: total.conversions,
         incomplete: !total.complete,
       };
     }),
@@ -105,24 +106,22 @@ async function Performance({
       {controls}
       {!t.complete && (
         <p role="status" className="workspace-status workspace-warning">
-          Campaign-day coverage is incomplete. Aggregate metrics are
-          unavailable; missing records do not mean zero activity.
+          Incomplete campaign coverage. Totals are unavailable.
         </p>
       )}
       {t.complete && !t.costComplete && (
         <p role="status" className="workspace-status workspace-warning">
-          Some cost records are missing or unusable. Cost totals and ratios are
-          unavailable.
+          Incomplete cost coverage. Spend and cost ratios are unavailable.
         </p>
       )}
       <OverviewMetrics
         headline={[
-          { label: "Recorded spend", value: fmt(t.cost), definition: "Total recorded spending in scaled dataset units." },
+          { label: "Spend · scaled units", value: fmt(t.cost), definition: "Total recorded spending in scaled dataset units." },
           { label: "Impressions", value: fmt(t.impressions), definition: "Number of times ads were displayed." },
           { label: "Clicks", value: fmt(t.clicks), definition: "Distinct eligible click records on their click date, including repeat and unmatched clicks." },
           { label: "Event CTR", value: percent(ratio(t.clicks, t.impressions, 100)), definition: ctrDefinition },
           { label: "Conversions", value: fmt(t.conversions), definition: "Distinct eligible conversion events on their recorded date, including unmatched events. These can represent actions other than purchases." },
-          { label: "CPA · scaled units", value: fmt(cpa(t.cost, t.conversions), 1), definition: cpaRule },
+          { label: "CPA", value: acquisition.text, definition: cpaRule, note: acquisition.note },
         ]}
       />
       <div className="overview-analysis">
@@ -130,19 +129,20 @@ async function Performance({
         <aside className="overview-review" aria-label="Findings and data quality">
           {t.priceFlags !== null && t.priceFlags > 0 && <section className="panel attention-panel">
             <h2>{fmt(t.priceFlags)} impressions paid above bid</h2>
-            <p>These records are included in spend for the selected scope. Check price quality before drawing bidding conclusions.</p>
-            <Link className="workspace-link" href={href("/auction", f) + "#price-quality"}>Investigate auction prices</Link>
+            <p>Included in recorded spend.</p>
+            <Link className="workspace-link" href={href("/auction", f) + "#price-quality"}>View price quality</Link>
           </section>}
           <ReplayHealthSummary selection={f} />
-          <Suspense fallback={<p className="workspace-status" role="status">Loading judged anomaly insights…</p>}>
+          <Suspense fallback={<p className="workspace-status" role="status">Loading anomalies…</p>}>
             <InsightsSection selection={f} />
           </Suspense>
         </aside>
       </div>
       {campaigns.length > 1 && <CampaignComparison selection={f} campaigns={campaigns.map(id => {
         const total = summarize(rows, [id], f.from, f.to);
+        const acquisition = cpaDisplay(total.cost, total.conversions);
         return { id, spend: total.cost, impressions: total.impressions, ctr: comparisonCtr(total.clicks, total.impressions),
-          conversions: total.conversions, cpa: cpa(total.cost, total.conversions) };
+          conversions: total.conversions, cpa: acquisition.value, cpaNote: acquisition.note };
       })} />}
       {selectedDays.length === 1 && <section id="hourly" aria-label="Selected day breakdown">
         <Suspense fallback={<p role="status">Loading hourly activity…</p>}>
@@ -150,7 +150,7 @@ async function Performance({
         </Suspense>
       </section>}
       <details className="panel supporting-analysis">
-        <summary>Supporting performance evidence</summary>
+        <summary>Performance evidence</summary>
       {campaigns.length > 1 && (
         <ResultsTable
           title="Campaign comparison"
@@ -183,17 +183,6 @@ async function Performance({
         </Suspense>
       </div>}
       <LinkedCtr selection={f} />
-      </details>
-      <details className="panel mt-6 text-sm text-slate-600">
-        <summary className="cursor-pointer font-semibold">
-          About this data
-        </summary>
-        <p className="mt-3">
-          Historical records, June 6–12, 2013. Events use their recorded date.
-          Repeat clicks and conversion events are included. Exact duplicate
-          records count once. Cost is already scaled; prices above bid remain
-          included and flagged. Missing records are not assumed to be zero.
-        </p>
       </details>
     </>
   );

@@ -9,7 +9,6 @@ async function Evidence({ searchParams }: { searchParams: Promise<Params> }) {
   const selection = filters(await searchParams, changesDates);
   return <>
     <Link href={href("/", selection)} className="workspace-link">← Campaign overview</Link>
-    <p className="investigation-note">Replay health covers all campaigns on the selected dates. Evaluation and operational logs have their own reporting windows.</p>
     <Filters route="/data-health" value={selection} dates={changesDates} compact showCampaign={false} />
     {!selection.error && <DataHealth selection={selection} />}
     <EvaluationEvidence />

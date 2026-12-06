@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { cpa, cpaRule, ctrDefinition, fmt, href, percent, ratio, type Filters } from "@/lib/metrics";
+import { cpaDisplay, cpaRule, cpaUnit, ctrDefinition, fmt, href, percent, ratio, type Filters } from "@/lib/metrics";
 import { Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 type Row = {
@@ -30,8 +30,9 @@ export default function PerformanceInsights({ rows, selection }: { rows: Row[]; 
       group.every(row => !row.incomplete && row[field] !== null)
         ? group.reduce((total, row) => total + (row[field] ?? 0), 0) : null;
     const cost = sum("cost"), impressions = sum("impressions"), clicks = sum("clicks"), conversions = sum("conversions");
-    return { date, cost, impressions, clicks, conversions, ctr: ratio(clicks, impressions, 100),
-      cpc: ratio(cost, clicks), cpm: ratio(cost, impressions, 1000), cpa: cpa(cost, conversions) };
+    const acquisition = cpaDisplay(cost, conversions);
+    return { date, acquisition, cost, impressions, clicks, conversions, ctr: ratio(clicks, impressions, 100),
+      cpc: ratio(cost, clicks), cpm: ratio(cost, impressions, 1000), cpa: acquisition.value };
   });
   const efficiency = metric === "cpc" || metric === "cpm" || metric === "cpa";
   const format = (value: number | null) => metric === "ctr" ? percent(value) : fmt(value, efficiency ? 1 : 0);
@@ -42,7 +43,12 @@ export default function PerformanceInsights({ rows, selection }: { rows: Row[]; 
         {Object.entries(metrics).map(([key, label]) => <option value={key} key={key}>{label}</option>)}
       </select></label>
     </header>
-    <p className="overview-trend-description">{metric === "ctr" ? ctrDefinition : metric === "cpa" ? cpaRule : efficiency ? "Cost ratios are in scaled dataset units and require complete costs and a positive denominator." : metric === "cost" ? "Recorded spend in scaled dataset units." : "Events by recorded date."} Unavailable values leave gaps.</p>
+    {(metric === "cost" || efficiency) && <p className="overview-trend-description">{metric === "cpa" ? cpaUnit : "Scaled dataset units"}</p>}
+    {metric === "ctr" && <p className="overview-trend-description">Clicks per 100 impressions · recorded dates</p>}
+    {(metric === "ctr" || metric === "cpa") && <details className="evidence-disclosure copy-disclosure">
+      <summary>{metric === "cpa" ? "CPA eligibility" : "Event CTR definition"}</summary>
+      <p>{metric === "cpa" ? cpaRule : ctrDefinition}</p>
+    </details>}
     {points.some(point => point[metric] !== null) ? <div className="overview-trend-plot">
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart data={points} margin={{ top: 8, right: 10, bottom: 0, left: 0 }}>
@@ -55,13 +61,15 @@ export default function PerformanceInsights({ rows, selection }: { rows: Row[]; 
             connectNulls={false} isAnimationActive={false} /> : <Bar dataKey={metric} fill="var(--accent)" maxBarSize={44} isAnimationActive={false} />}
         </ComposedChart>
       </ResponsiveContainer>
-    </div> : <p className="workspace-status" role="status">No eligible values for this metric in the selected range.</p>}
+    </div> : <p className="workspace-status" role="status">No eligible values for these dates.</p>}
     <div className="investigation-controls">
-      <label>Investigate a date <select aria-label="Investigate a date" value={period} onChange={event => setPeriod(event.target.value)}>
+      <label>Date <select aria-label="Investigate a date" value={period} onChange={event => setPeriod(event.target.value)}>
         {dates.map(date => <option key={date}>{date}</option>)}
       </select></label>
-      <span>{metrics[metric]}: <strong>{format(selected?.[metric] ?? null)}</strong></span>
-      <Link className="workspace-link" href={href("/", { ...selection, from: period, to: period }) + "#hourly"}>Open day breakdown</Link>
+      <span>{metrics[metric]}: <strong>{metric === "cpa" ? selected?.acquisition.text ?? "—" : format(selected?.[metric] ?? null)}</strong>
+        {metric === "cpa" && selected && <> · {selected.acquisition.note}</>}
+      </span>
+      <Link className="workspace-link" href={href("/", { ...selection, from: period, to: period }) + "#hourly"}>Hourly breakdown</Link>
     </div>
   </section>;
 }

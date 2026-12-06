@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { cpa, cpaRule, comparisonCtr, ctrComparisonMinimum, ctrComparisonRule, ctrDefinition, fmt, percent, ratio, summarize, type Row } from "@/lib/metrics";
+import { cpaDisplay, cpaRule, comparisonCtr, ctrComparisonMinimum, ctrComparisonRule, ctrDefinition, fmt, percent, ratio, summarize, type Row } from "@/lib/metrics";
 export function Cards({
   items,
 }: {
@@ -35,7 +35,10 @@ export function ResultsTable({
   return (
     <section className="panel overview-table">
       <h2>{title}</h2>
-      <p>{ctrDefinition} {ctrComparisonRule} {cpaRule}</p>
+      <details className="evidence-disclosure copy-disclosure">
+        <summary>CTR and CPA eligibility</summary>
+        <p>{ctrDefinition} {ctrComparisonRule} {cpaRule}</p>
+      </details>
       <p className="table-scroll-hint">Scroll horizontally to see all metrics.</p>
       <div className="table-scroll" role="region" aria-label={title + " table"} tabIndex={0}>
       <table>
@@ -53,7 +56,7 @@ export function ResultsTable({
               "Cost (scaled units)",
               "Cost / click",
               "Cost / 1,000 views",
-              "CPA",
+              "CPA (scaled units / conversion)",
             ].map((h) => (
               <th scope="col" key={h}>
                 {h}
@@ -64,6 +67,7 @@ export function ResultsTable({
         <tbody>
           {groups.map((g) => {
             const t = summarize(rows, g.campaigns, g.from, g.to);
+            const acquisition = cpaDisplay(t.cost, t.conversions);
             return (
               <tr key={g.label}>
                 <th scope="row">{g.label}</th>
@@ -74,7 +78,7 @@ export function ResultsTable({
                 <td>{fmt(t.cost)}</td>
                 <td>{fmt(ratio(t.cost, t.clicks), 1)}</td>
                 <td>{fmt(ratio(t.cost, t.impressions, 1000), 1)}</td>
-                <td>{fmt(cpa(t.cost, t.conversions), 1)}</td>
+                <td>{acquisition.text}{acquisition.value === null && <small className="block text-slate-600">{acquisition.note}</small>}</td>
               </tr>
             );
           })}

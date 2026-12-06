@@ -1,6 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { answerItems, formatExactValue, formatMetricValue } from "../lib/ask-presentation.ts";
+test("Ask aliases do not certify CPA eligibility", () => {
+  assert.deepEqual(answerItems("cpa = 0 (evidence 1, row 1)", true), [
+    { label: "CPA", value: "—", note: "CPA eligibility unverified", evidence: 1, row: 1 },
+  ]);
+  assert.equal(formatMetricValue("cost_per_conversion", "8.5"), "—");
+});
 test("approved canonical claims become concise labeled values", () => {
   assert.deepEqual(answerItems("sum_clicks = 2610 (evidence 1, row 1)"), [{ label: "Total clicks", value: "2,610" }]);
   assert.deepEqual(answerItems("total_impressions = 1234567 (evidence 1, row 1); conversions = 0 (evidence 1, row 1)"), [{ label: "Total impressions", value: "1,234,567" }, { label: "Conversions", value: "0" }]);

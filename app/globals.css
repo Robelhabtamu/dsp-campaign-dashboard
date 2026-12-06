@@ -251,7 +251,7 @@ tbody tr:last-child > * { border-bottom: 0; }
 .overview-headline > div { min-width: 0; padding: 13px 14px 12px; }
 .overview-headline > div + div { border-inline-start: 1px solid var(--line); }
 .overview-headline dt { color: var(--muted); font-size: .75rem; font-weight: 550; }
-.overview-headline dd:not(.sr-only) {
+.overview-headline dd[aria-describedby] {
   margin-top: 3px;
   font-size: clamp(1.1rem, 2vw, 1.65rem);
   font-weight: 655;
@@ -390,7 +390,7 @@ tbody tr:last-child > * { border-bottom: 0; }
   border-top: 1px solid var(--line);
   font-size: .8125rem;
 }
-.comparison-list strong { text-align: right; }
+.comparison-value, .comparison-list strong { text-align: right; }
 .comparison-track { display: block; background: var(--accent-soft); }
 .comparison-track > span { display: block; height: 8px; background: var(--accent); }
 .attention-panel { border-inline-start: 3px solid var(--warning); }
@@ -400,7 +400,7 @@ tbody tr:last-child > * { border-bottom: 0; }
 @media (max-width: 660px) {
   .comparison-list > li { grid-template-columns: minmax(0, 1fr) auto; }
   .comparison-list .comparison-track { grid-row: 2; }
-  .comparison-list strong { grid-row: 1; grid-column: 2; }
+  .comparison-list .comparison-value, .comparison-list > li > strong { grid-row: 1; grid-column: 2; }
 }
 .summary-strip { display: grid; grid-template-columns: repeat(auto-fit,minmax(130px,1fr)); gap: 10px; padding-block: 10px; }
 .summary-strip dt { font-size: .75rem; color: var(--muted); }
@@ -425,3 +425,14 @@ tbody tr:last-child > * { border-bottom: 0; }
   .workspace-date-filters { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .workspace-date-filters label:first-child { grid-column: auto; }
 }
+
+.copy-disclosure { margin-block: 8px; color: var(--muted); font-size: .8125rem; }
+.copy-disclosure > p { margin-top: 6px; }
+.copy-disclosure > summary:focus-visible { outline-offset: 3px; }
+.overview-headline-note { color: var(--muted); font-size: .6875rem; }
+.overview-source { display: none; }
+@media (max-width: 900px) {
+  .overview-source { display: block; }
+}
+
+.summary-strip .pacing-cpa-note { color: var(--muted); font-size: .75rem; font-weight: 400; }

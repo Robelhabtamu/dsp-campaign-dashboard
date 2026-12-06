@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { dailyRows } from "@/lib/data";
-import { campaignLabel, days, filters, fmt, href, ids, pacing, type Params } from "@/lib/metrics";
+import { cpaDisplay, summarize, campaignLabel, days, filters, fmt, href, ids, pacing, type Params } from "@/lib/metrics";
 import Filters from "@/components/Filters";
 
 import SpendingChart from "@/components/SpendingChart";
@@ -12,7 +12,7 @@ async function Pacing({ searchParams }: { searchParams: Promise<Params> }) {
   if (!rows.length)
     return (
       <p className="panel" role="status">
-        No campaign data available. Daily metrics have not been loaded.
+        No spending data for this period.
       </p>
     );
   const dates = [...new Set(rows.map((r) => r.date))].sort();
@@ -27,6 +27,8 @@ async function Pacing({ searchParams }: { searchParams: Promise<Params> }) {
   if (f.error) return heading;
   const campaigns = f.campaign === "all" ? ids : [f.campaign];
   const p = pacing(rows, campaigns, f.from, f.to);
+  const period = summarize(rows, campaigns, f.from, f.to);
+  const acquisition = cpaDisplay(period.cost, period.conversions);
   const chart = days(p.start, f.to).map((date) => {
     const point = pacing(rows, campaigns, p.start, date);
     return { date, actual: point.cumulative, planned: point.planned };
@@ -35,46 +37,38 @@ async function Pacing({ searchParams }: { searchParams: Promise<Params> }) {
     <>
       {heading}
       <p className="panel mb-6 border-amber-200 bg-amber-50 text-sm text-amber-900">
-        <strong>DEMO budget assumption:</strong> 250,000 scaled dataset units
-        per campaign for June 6–12, 2013. Even daily allocation. Actual budgets
-        are not provided.
-      </p>
-      <p className="mb-5 text-sm text-slate-600">
-        Selected range: {f.from} to {f.to} (inclusive). Cumulative values always
-        start June 6.
+        <strong>Simulated budget:</strong> 250,000 scaled units per campaign, allocated evenly across June 6–12. Actual budgets are unavailable.
       </p>
       {(p.cumulative === null || p.range === null) && (
         <p role="status" className="panel mb-5 text-amber-800">
-          Required campaign-day coverage or usable cost is missing. Affected
-          spending totals, pacing conclusions, and final spending estimates are
-          unavailable.
+          Incomplete cost or campaign coverage. Spending and estimates are unavailable.
         </p>
       )}
       <section className="panel">
-        <h2>Spend against the modeled plan</h2>
+        <h2>Actual vs. planned spend</h2>
         <dl className="summary-strip">
           <div><dt>Actual cumulative</dt><dd>{fmt(p.cumulative)}</dd></div>
           <div><dt>Expected cumulative</dt><dd>{fmt(p.planned)}</dd></div>
           <div><dt>Simulated budget used</dt><dd>{p.used === null ? "Unavailable" : `${fmt(p.used, 1)}%`}</dd></div>
           <div><dt>Spend in selected dates</dt><dd>{fmt(p.range)}</dd></div>
+          <div><dt>CPA in selected dates</dt><dd>{acquisition.text}</dd><dd className="pacing-cpa-note">{acquisition.note}</dd></div>
         </dl>
         {p.used !== null && <progress className="pacing-progress" max={100} value={Math.min(p.used, 100)} aria-label="Simulated budget utilization" aria-valuetext={`${fmt(p.used, 1)} percent`} />}
-        <details className="evidence-disclosure mt-3"><summary>Budget and projection details</summary>
+        <details className="evidence-disclosure mt-3"><summary>Budget and forecast</summary>
           <p>Simulated budget {fmt(p.budget)} · Remaining / over budget {fmt(p.remaining)} · Ahead / behind plan {fmt(p.difference)} · {p.atEnd ? "Actual final" : "Estimated final"} {fmt(p.final)}. All amounts in scaled dataset units.</p>
         </details>
       </section>
       {p.difference !== null && (
         <p className="mt-5 text-sm text-slate-600">
           {p.difference > 0
-            ? "Spending faster than the DEMO plan."
+            ? "Ahead of plan."
             : p.difference < 0
-              ? "Spending slower than the DEMO plan."
-              : "Spending matches the DEMO plan."}{" "}
-          This describes spending pace, not campaign success.
+              ? "Behind plan."
+              : "On plan."}
         </p>
       )}
       <SpendingChart data={chart} />
-      {campaigns.length > 1 && <section className="panel mt-6"><h2>Spending by campaign</h2><p className="investigation-note">Actual spend as a share of the simulated budget. Open a campaign for its trajectory.</p>
+      {campaigns.length > 1 && <section className="panel mt-6"><h2>Spending by campaign</h2><p className="investigation-note">Simulated budget utilization · cumulative spend in scaled units</p>
         <ul className="comparison-list">{campaigns.map(id => {
           const row = pacing(rows, [id], f.from, f.to);
           return <li key={id}><Link className="workspace-link" href={href("/pacing", { ...f, campaign: id })}>{campaignLabel(id)}</Link>
@@ -84,7 +78,7 @@ async function Pacing({ searchParams }: { searchParams: Promise<Params> }) {
       </section>}
       {campaigns.length > 1 && (
         <details className="panel evidence-disclosure mt-6 overflow-x-auto">
-          <summary>Exact campaign budget comparisons</summary>
+          <summary>Campaign budget details</summary>
           <table>
             <caption className="mb-3 text-left text-sm text-slate-500">
               All amounts in scaled dataset units. Cumulative values: June 6
@@ -138,10 +132,6 @@ async function Pacing({ searchParams }: { searchParams: Promise<Params> }) {
           </table>
         </details>
       )}
-      <p className="mt-6 text-sm text-slate-600">
-        Profitability is unavailable because revenue is not provided.
-        Conversions are events, not sales. Remaining budget is not profit.
-      </p>
     </>
   );
 }

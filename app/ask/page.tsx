@@ -21,9 +21,8 @@ async function Ask({ searchParams }: { searchParams: Promise<Params> }) {
   return <>
     {demo && <Filters route="/ask" value={selection} dates={demoDates} campaignIds={demoCampaigns} />}
     {!selection.error && <>
-      <p className="mb-5 text-sm text-slate-600">{demo ? <>Selected context: {selection.campaign === "all" ? "All campaigns" : `Advertiser ${selection.campaign}`} · {selection.from} to {selection.to} (inclusive).</> : <>Public access — no sign-in. Ask about any approved campaign or date in your question. {liveReady ? "Campaign-data backend ready." : config ? "The configured question service is unavailable. Submission is disabled." : "Ask the Data is disabled. Submission requires a configured question service."}</>}</p>
-      {demo && <p className="panel mb-5" role="status">SYNTHETIC DEMO ONLY — not live campaign observations. Anonymous fixture access is not user authentication. Use advertisers 1458/3358 (or all) and June 6–8, 2013. Other campaigns and dates are unavailable. {readiness.ready ? "Synthetic backend ready." : "Synthetic backend unavailable."} <a className="text-blue-700 underline" href="/ask?campaign=1458&from=2013-06-06&to=2013-06-08">Select example scope</a></p>}
-      <AskPanel key={`${selection.campaign}-${selection.from}-${selection.to}`} selection={selection} enabled={demo ? readiness.ready && demoScope : liveReady} demo={demo ? { aiAvailable: readiness.aiAvailable } : undefined} />
+      {demo && <p className="panel mb-5" role="status">Synthetic demo · advertisers 1458 and 3358 · June 6–8, 2013. {readiness.ready ? "Synthetic backend ready." : "Synthetic backend unavailable."} <a className="text-blue-700 underline" href="/ask?campaign=1458&from=2013-06-06&to=2013-06-08">Example scope</a></p>}
+      <AskPanel key={`${selection.campaign}-${selection.from}-${selection.to}`} selection={selection} unavailableMessage={config ? "Question service unavailable. Try again later." : "Question service not configured."} enabled={demo ? readiness.ready && demoScope : liveReady} demo={demo ? { aiAvailable: readiness.aiAvailable } : undefined} />
     </>}
   </>;
 }

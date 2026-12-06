@@ -3,16 +3,16 @@ import { linkedCtrAssumption, linkedCtrDefinition } from "@/lib/linked-ctr";
 import { cpaMinimum, ctrComparisonMinimum, ctrDefinition, fmt } from "@/lib/metrics";
 
 const definitions = [
-  ["Event CTR", ctrDefinition + " The dashboard divides total clicks by total impressions over the selected recorded dates. CTR comparison tables require " + fmt(ctrComparisonMinimum) + " impressions per row. Repeat clicks and cross-day events make a binomial confidence interval inappropriate for this event rate."],
+  ["Event CTR", ctrDefinition + ` Comparisons require ${fmt(ctrComparisonMinimum)} impressions. No binomial interval applies.`],
   ["Impression-linked CTR", linkedCtrDefinition],
-  ["Clicks", "Each distinct eligible click record counts on its recorded date. Exact duplicate records count once."],
-  ["Conversions", "Each distinct eligible conversion event counts on its recorded date. A conversion can represent an action other than a purchase."],
-  ["Cost per click (CPC)", "Recorded spend divided by eligible click events. Requires complete costs and at least one click.", "cpc"],
-  ["Cost per 1,000 views (CPM)", "Recorded spend multiplied by 1,000 and divided by eligible impression events. Requires complete costs and at least one impression.", "cpm"],
-  ["Cost per conversion (CPA)", `Recorded spend divided by conversion events. Requires complete prices and at least ${cpaMinimum} conversions to limit sensitivity to single events.`, "cpa"],
+  ["Clicks", "Distinct eligible click events by recorded date."],
+  ["Conversions", "Distinct eligible conversion events by recorded date. Conversions can include actions other than purchases."],
+  ["Cost per click (CPC)", "Recorded spend ÷ eligible clicks. Requires complete costs and at least one click.", "cpc"],
+  ["Cost per 1,000 views (CPM)", "Recorded spend × 1,000 ÷ eligible impressions. Requires complete costs and at least one impression.", "cpm"],
+  ["Cost per conversion (CPA)", `Recorded spend divided by conversion events. Requires complete costs and at least ${cpaMinimum} conversions.`, "cpa"],
   ["Prices above bid", "Impression records with a usable paid price above the bid. Flagged prices remain included in recorded spend.", "above-bid"],
   ["Win rate", "Distinct bids with an observed impression divided by distinct logged bids in the same campaign, exchange and day. Coverage must reconcile for the rate to appear."],
-  ["Price units", "Average bid and paid prices use usable winning-impression prices in raw dataset units. Recorded spend sums usable paying prices divided by 1,000. Above-bid payments remain included and flagged."],
+  ["Price units", "Mean bid and paid prices use raw units from usable winning-impression prices. Recorded spend uses total usable paid prices ÷ 1,000."],
 ];
 
 const topics = [
@@ -39,7 +39,7 @@ export default function MetricDefinitions() {
     </section>)}
     <section id="attribution" className="panel mt-6 overflow-x-auto">
       <h2 className="text-xl font-semibold">Event date and impression date</h2>
-      <p className="mt-2">Operational totals use each event’s own recorded date and hour. An impression on June 8 and its click on June 9 contribute to different operational dates. Impression-date attribution assigns an eligible linked click back to June 8. Unmatched and ambiguous events remain in operational totals.</p>
+      <p className="mt-2">Event-date totals use each event’s recorded date and hour, including unmatched and ambiguous events. Impression-date attribution assigns eligible linked clicks to the impression date.</p>
       <details className="evidence-disclosure mt-4"><summary>Exact attribution audit counts</summary><div className="table-scroll">
       <table className="mt-4">
         <caption className="text-left">Advertiser and bid ID date audit, June 6–12, 2013</caption>
@@ -51,11 +51,10 @@ export default function MetricDefinitions() {
             {[a.eligible_events, a.same_day, a.different_day, a.unmatched, a.ambiguous_date].map((count, i) =>
               <td key={i}>{fmt(count)}</td>)}</tr>;
         })}</tbody>
-      </table></div></details>
-      <p className="mt-3">Date matching checks possible dates. Notebook 02’s stricter chronological record audit found 73 ambiguous click events and five ambiguous conversion events. It also found 655 clicks with only later candidate impressions. In a separate key-level audit, {fmt(snapshot.attribution.clicked_bid_linkage.ambiguous_impression_records)} clicked bid keys matched multiple distinct impression records even though no click had multiple possible impression dates.</p>
+      </table></div><p className="mt-3">Chronological audit: 73 ambiguous clicks, five ambiguous conversions, and 655 clicks with only later candidate impressions. The key-level audit found {fmt(snapshot.attribution.clicked_bid_linkage.ambiguous_impression_records)} clicked bid keys matching multiple distinct impressions, all on a single possible date per click.</p></details>
       <h3 className="mt-6 font-semibold">Impression-linked CTR cohort</h3>
-      <p className="mt-2">The historical snapshot removes exact duplicate records. An eligible impression requires a unique advertiser and bid ID across the week, a known recorded user ID, and 24 hours of available follow-up logs. June 12 impressions lack full follow-up and are excluded. Each recorded user ID contributes its earliest eligible impression across all campaigns. A click must match the advertiser and bid ID and occur at or after the impression and before the end of its 24-hour window. Repeated clicks count once. Unmatched, pre-impression, and late clicks cannot mark an impression as clicked.</p>
-      <p className="mt-2">The event CTR comparison threshold is {fmt(ctrComparisonMinimum)} impressions. The linked CTR is a descriptive cohort estimate and applies no comparison test. It is unavailable when the snapshot has missing rows or zero eligible impressions.</p>
+      <p className="mt-2">The cohort uses each known user ID’s earliest eligible impression across campaigns after deduplication. Eligibility requires a unique advertiser and bid ID and 24 hours of follow-up. June 12 lacks full follow-up. Clicks must match advertiser and bid ID and fall in the 24-hour window starting at the impression. Repeat clicks count once.</p>
+      <p className="mt-2">Linked CTR is descriptive and requires complete snapshot coverage and eligible impressions.</p>
       <p className="mt-2">{linkedCtrAssumption}</p>
       <p className="mt-2"><a className="text-blue-700 underline" href="https://contest.ipinyou.com/ipinyou-dataset.pdf#page=4">Campaign industry labels in the iPinYou dataset paper</a></p>
     </section>

@@ -1,7 +1,13 @@
 import { campaignLabel, fmt, percent } from "./metrics.ts";
 
 /** Presentation only: accepts the approved canonical answer; never judges claims. */
-export type AnswerItem = { label: string; value: string; evidence?: number; row?: number };
+export type AnswerItem = { label: string; value: string; note?: string; evidence?: number; row?: number };
+export const askCpaNote = "CPA eligibility unverified";
+
+export function isCpaColumn(column: string) {
+  return /(?:^|_)(?:cpa|cost_per_conversion)(?:_|$)/.test(column);
+}
+
 export function metricLabel(column: string): string {
   const metrics: Record<string, string> = {
     clicks: "Clicks", impressions: "Impressions", conversions: "Conversions",
@@ -11,6 +17,7 @@ export function metricLabel(column: string): string {
     paying_above_bid_rows: "Prices above bid", unusable_paying_price_rows: "Unusable paying prices",
   };
   if (isCtrColumn(column)) return "CTR";
+  if (isCpaColumn(column)) return "CPA";
   if (metrics[column]) return metrics[column];
   for (const metric of ["clicks", "impressions", "conversions", "recorded_cost"]) {
     const label = metrics[metric];
@@ -30,6 +37,8 @@ export function isCtrColumn(column: string): boolean {
 }
 
 export function formatMetricValue(column: string, value: string): string {
+  // Query evidence does not certify complete campaign-day cost coverage.
+  if (isCpaColumn(column)) return "—";
   if (column === "advertiser_id") return campaignLabel(value);
   if (column === "event_hour" && /^\d{1,2}$/.test(value)) return `${value.padStart(2, "0")}:00`;
   if (!/^[+-]?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i.test(value)) return value;
@@ -43,7 +52,7 @@ export function formatMetricValue(column: string, value: string): string {
     return formatExactValue(`${value.startsWith("-") && rounded !== BigInt(0) ? "-" : ""}${rounded}`);
   }
   if (column.includes("recorded_cost") && Number.isFinite(number)) return fmt(number);
-  if (Number.isFinite(number) && ["avg_bid", "avg_paid", "cpc", "cpm", "cpa"].includes(column)) return fmt(number, 1);
+  if (Number.isFinite(number) && ["avg_bid", "avg_paid", "cpc", "cpm"].includes(column)) return fmt(number, 1);
   return formatExactValue(value);
 }
 
@@ -55,7 +64,9 @@ export function answerItems(answer: string, includeReferences = false): AnswerIt
   for (const part of parts) {
     const match = /^([a-z_][a-z0-9_]{0,62}) = ([+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|\d{4}-\d{2}-\d{2}) \(evidence ([1-5]), row ([1-9]\d{0,3})\)$/.exec(part);
     if (!match) return null;
-    items.push({ label: metricLabel(match[1]), value: formatMetricValue(match[1], match[2]), ...(includeReferences ? { evidence: Number(match[3]), row: Number(match[4]) } : {}) });
+    items.push({ label: metricLabel(match[1]), value: formatMetricValue(match[1], match[2]),
+      ...(isCpaColumn(match[1]) ? { note: askCpaNote } : {}),
+      ...(includeReferences ? { evidence: Number(match[3]), row: Number(match[4]) } : {}) });
   }
   return items;
 }

@@ -18,11 +18,10 @@ export default function SpendingChart({
   return (
     <section className="panel mt-6">
       <h2 className="text-xl font-semibold">
-        Cumulative spending from campaign start
+        Cumulative spend
       </h2>
       <p className="mt-2 text-sm text-slate-500">
-        Scaled dataset units · through selected end date. Gaps mean actual cost
-        is unavailable.
+        Scaled units · cumulative from June 6 · gaps indicate missing cost
       </p>
       <div className="mt-5 h-80">
         <ResponsiveContainer width="100%" height="100%">
@@ -52,7 +51,7 @@ export default function SpendingChart({
             />
             <Line
               dataKey="planned"
-              name="DEMO even spending plan"
+              name="Simulated plan"
               stroke="var(--warning)"
               isAnimationActive={false}
               strokeDasharray="5 5"

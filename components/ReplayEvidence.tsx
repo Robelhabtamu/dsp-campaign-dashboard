@@ -36,11 +36,14 @@ export function AuctionEvidence({ selection, exchange }: { selection: Filters; e
     (selection.campaign === "all" || selection.campaign === row.advertiser) && (!exchange || row.exchange === exchange)));
   const maxPrice = Math.max(0, ...rows.flatMap(row => [row.averageBid ?? 0, row.averagePaid ?? 0]));
   return <section className="panel mt-6">
-    <h2 className="text-xl font-semibold">Auction health by campaign and exchange</h2>
-    <p className="my-3 text-sm text-slate-600">Win rate divides matched distinct winning bids by all distinct logged bids. The calculation sums daily counts within each campaign and exchange. Price means weight each day by its usable winning-impression price counts and use raw dataset units.</p>
-    <p className="my-3 text-sm text-slate-600">Static replay snapshot · source dates {source[0]?.date} to {source.at(-1)?.date}. Latest successful replay in this selection {latest ? <time dateTime={latest}>{loadTime.format(new Date(latest))} Addis Ababa</time> : "unavailable"}.</p>
+    <h2 className="text-xl font-semibold">Exchange comparison</h2>
+    <p className="my-3 text-sm text-slate-600">Historical replay · {source[0]?.date} to {source.at(-1)?.date}. Last successful replay {latest ? <time dateTime={latest}>{loadTime.format(new Date(latest))} Addis Ababa</time> : "unavailable"}.</p>
     {rows.length ? <>
-      <p className="my-3 text-sm text-slate-600">Replay coverage in this selection · {selected.map(r => r.date).join(", ")}. A rate is unavailable when a day lacks bid coverage, an observed win cannot be matched, or the bid denominator is zero. A 0% rate indicates positive bid coverage with no observed wins.</p>
+      <p className="investigation-note">Raw price units · Win rate requires complete bid coverage and matched wins.</p>
+      <details className="evidence-disclosure copy-disclosure">
+        <summary>Exchange methodology</summary>
+        <p>Replay dates: {selected.map(r => r.date).join(", ")}. Win rate divides matched unique wins by logged unique bids within each campaign and exchange. A zero bid denominator withholds the rate. A 0% rate indicates bids with no observed wins. Daily price means are weighted by usable price counts.</p>
+      </details>
       <ul className="auction-comparison">{rows.map(row => {
         const target = new URL(href("/auction", { ...selection, campaign: row.campaign }), "https://dashboard.invalid");
         target.searchParams.set("exchange", row.exchange);
@@ -65,7 +68,7 @@ export function AuctionEvidence({ selection, exchange }: { selection: Filters; e
         </tr>)}</tbody>
       </table>
       </div></details>
-    </> : <p role="status">No replayed bids for this selection.</p>}
+    </> : <p role="status">No replayed bids for these filters.</p>}
   </section>;
 }
 
@@ -86,11 +89,11 @@ export function ReplayHealthSummary({ selection }: { selection: Filters }) {
         <p className="overview-health-result" data-state={reconciled === expected ? "complete" : "incomplete"}>
           <strong>{reconciled}/{expected}</strong> days reconciled
         </p>
-      ) : <p role="status">Replay evidence is unavailable for these dates.</p>}
+      ) : <p role="status">No replay evidence for these dates.</p>}
       {exported && <p className="overview-health-source">
         Exported <time dateTime={exported}>{loadTime.format(new Date(exported))}</time> Addis Ababa
       </p>}
-      <a className="workspace-link" href={href("/data-health", selection)}>Inspect replay evidence</a>
+      <a className="workspace-link" href={href("/data-health", selection)}>Replay evidence</a>
     </section>
   );
 }
@@ -101,11 +104,11 @@ export function DataHealth({ selection }: { selection: Filters }) {
   const exported = snapshot.monitoring.exported_at;
   return <section className="panel mt-6 overflow-x-auto">
     <h2 className="text-xl font-semibold">Data health</h2>
-    <p className="mt-2 text-sm text-slate-600">Static historical replay evidence across all campaigns. Replay loads isolated local DuckDB snapshots. The campaign KPI cards read Neon Postgres. Latest successful local load in this selection {last ? <time dateTime={last}>{loadTime.format(new Date(last))} Addis Ababa</time> : "unavailable"}. {exported && <>Exported <time dateTime={exported}>{loadTime.format(new Date(exported))} Addis Ababa</time>.</>}</p>
-    <p className="mt-2 text-sm text-slate-600">An unobserved impression hour fails coverage. Click and conversion hours with no recorded events can occur in a valid partition. Those hours alone cannot establish source completeness.</p>
+    <p className="mt-2 text-sm text-slate-600">Historical replay · all campaigns. Last successful local load {last ? <time dateTime={last}>{loadTime.format(new Date(last))} Addis Ababa</time> : "unavailable"}. {exported && <>Exported <time dateTime={exported}>{loadTime.format(new Date(exported))} Addis Ababa</time>.</>}</p>
+    <p className="mt-2 text-sm text-slate-600">Missing impression hours fail coverage. Click and conversion hours may have zero events.</p>
     {selected.length ? selected.map(day => <details key={day.date} className="mt-4" open={selected.length === 1 || day.status !== "passed"}>
       <summary className="cursor-pointer font-semibold">{day.date} · {day.status === "reused" ? "Validated load reused" : day.status}</summary>
-      <p className="my-2 text-sm">Latest successful local load for this source date {day.last_success ? <time dateTime={day.last_success}>{loadTime.format(new Date(day.last_success))} Addis Ababa</time> : "unavailable"}.</p>
+      <p className="my-2 text-sm">Last successful load {day.last_success ? <time dateTime={day.last_success}>{loadTime.format(new Date(day.last_success))} Addis Ababa</time> : "unavailable"}.</p>
       {day.run_id && <p className="my-2 text-sm">Attempt {day.run_id}{day.duration_seconds != null && ` · ${fmt(day.duration_seconds, 1)} seconds`}{day.error_type && ` · ${day.stage ?? "Unknown stage"} · ${day.error_type}`}</p>}
       {day.validation && <p className="my-2 text-sm">Checks {Object.entries(day.validation).map(([name, status]) => `${name.replaceAll("_", " ")}: ${status}`).join(" · ")}</p>}
       <p className="my-2 text-sm">Hourly and daily reconciliation {day.reconciliation ?? "Unavailable"}. Above-bid payments {fmt(day.above_bid_payments)}.</p>
@@ -159,7 +162,7 @@ function OperationalEvidence({ summary }: { summary: OperationalSummary | null }
           <th scope="row">{row.feature.replaceAll("_", " ")}</th><td>{row.provider}</td><td>{fmt(row.calls)}</td>
         </tr>)}</tbody>
       </table>}
-    </> : <p className="mt-2 text-sm" role="status">Unavailable. This dashboard snapshot has no authorized operational extract for a stated time window.</p>}
+    </> : <p className="mt-2 text-sm" role="status">No operational telemetry in this snapshot.</p>}
   </section>;
 }
 
@@ -173,9 +176,7 @@ export function EvaluationEvidence() {
   return <><section className="panel mt-6">
     <h2 className="text-xl font-semibold">Offline AI evaluation</h2>
     <p className="mt-2 text-sm text-slate-600">
-      Scripted Ask agent checks using synthetic SQLite evidence.
-      {e.offline_run_date && <> Last verified <time dateTime={e.offline_run_date}>{e.offline_run_date}</time>.</>}
-      {" "}Live model quality and PostgreSQL permissions are outside this evaluation.
+      Scripted tests · synthetic evidence{e.offline_run_date && <> · <time dateTime={e.offline_run_date}>{e.offline_run_date}</time></>}
     </p>
     <dl className="mt-3 grid gap-3 sm:grid-cols-2">
       {[
@@ -185,7 +186,10 @@ export function EvaluationEvidence() {
         ["Human–Cohere agreement", e.judge_agreement === null ? `Unavailable · ${e.human_labels}/${e.required_labels} human labels · ${e.live_judge_verdicts}/${e.required_labels} live judge verdicts` : rate(e.judge_agreement)],
       ].map(([label, value]) => <div key={label}><dt className="font-semibold">{label}</dt><dd>{value}</dd></div>)}
     </dl>
-    <p className="mt-3 text-sm text-slate-600">Withholding measures outcomes in a deliberately constructed test suite.</p>
+    <details className="evidence-disclosure copy-disclosure">
+      <summary>Evaluation scope</summary>
+      <p>The scripted SQLite suite does not measure live model quality or PostgreSQL permissions. Withholding reflects the test mix.</p>
+    </details>
   </section>
     <OperationalEvidence summary={snapshot.operational} />
     {!snapshot.operational && trend.length > 0 && <section className="panel mt-6">

@@ -173,15 +173,15 @@ test("UI renders status-only withholding and disabled question submission", () =
   assert.ok(html.includes("withheld") && !html.includes("Approved answer"));
   const panel = renderToStaticMarkup(React.createElement(AskPanel, { selection: changesFilters({}), enabled: false }));
   assert.ok(panel.includes("textarea") && panel.includes("disabled=\"\""));
-  assert.ok(panel.includes("submitting it is disabled") && !panel.includes("sum_clicks"));
+  assert.ok(panel.includes("Question service not configured") && !panel.includes("sum_clicks"));
 });
 
 test("synthetic panel offers three free clickable questions and explains exhausted AI allowance", () => {
   const Component = exports.default as unknown as ComponentType<{ selection: ReturnType<typeof changesFilters>; enabled: boolean; demo: { aiAvailable: boolean } }>;
   const html = renderToStaticMarkup(React.createElement(Component, { selection: changesFilters({}), enabled: true, demo: { aiAvailable: false } }));
   for (const question of ["How many click events are in the selected scope?", "How many impression events are in the selected scope?", "What is the recorded cost in scaled units for the selected scope?"]) assert.ok(html.includes(question));
-  assert.match(html, /no available approved run budget/);
-  assert.match(html, /not a general AI chat/);
+  assert.match(html, /No approved Gemini\/Cohere runs remain/);
+  assert.match(html, /Scripted mode supports totals for the selected scope/);
 });
 
 test("Ask navigation filters preserve campaign and inclusive dates", () => {
@@ -258,7 +258,7 @@ test("approved answer leads with formatted values and keeps SQL collapsed", () =
   assert.ok(html.includes("gemini-fixture") && html.includes("cohere-fixture") && html.includes("<time"));
   assert.ok(html.includes("Total clicks") && html.includes("2,610"));
   assert.ok(!html.includes("sum_clicks = 2610 (evidence"));
-  assert.ok(html.indexOf("Approved answer") < html.indexOf("View SQL"));
+  assert.ok(html.indexOf("Approved answer") < html.indexOf("SQL and evidence"));
   assert.ok(!html.includes("<details open"));
 });
 
@@ -266,7 +266,7 @@ test("row-limit warning remains visible beside the approved answer", () => {
   const raw = approved();
   const result = contract.projectAgentResponse({ ...raw, evidence: [{ ...raw.evidence[0], limit_reached: true }] });
   const html = renderToStaticMarkup(React.createElement(AskResult, { result }));
-  assert.ok(html.indexOf("Results may be incomplete") < html.indexOf("View SQL"));
+  assert.ok(html.indexOf("Results may be incomplete") < html.indexOf("SQL and evidence"));
 });
 
 test("ambiguous advertiser shows a safe clarification instead of generic refusal", () => {

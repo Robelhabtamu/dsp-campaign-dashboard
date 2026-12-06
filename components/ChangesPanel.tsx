@@ -4,10 +4,10 @@ import { batchMessages, causeStatement, formatChangeNumber, type Change, type Ch
 import { percentageChange, type DisplayChangesState } from "@/lib/changes-preview";
 
 const emptyStates = {
-  insufficient_history: { title: "Not enough usable history to score this selection", detail: "The detector withheld scoring for incomplete history, missing hours or a constant baseline. These are diagnostics, not evidence of no anomalies." },
-  unconfigured: { title: "What Changed is not connected yet", detail: "Published anomaly results are not connected to this dashboard. No live alerts are being shown." },
-  error: { title: "Changes couldn’t be loaded", detail: "The reporting service is unavailable. Try reloading this page." },
-  empty: { title: "No published changes for this selection", detail: "The published view does not report batch status. An empty result does not mean there were no anomalies. The batch may not have run, may have failed or lacked baseline coverage, or may have withheld explanations." },
+  insufficient_history: { title: "Insufficient baseline", detail: "Scoring requires complete hours and a varying baseline." },
+  unconfigured: { title: "Anomaly service not configured", detail: "" },
+  error: { title: "Anomaly service unavailable", detail: "Reload to retry." },
+  empty: { title: "No published anomalies for these filters", detail: "Detection status is unknown." },
 };
 export function ChangeProvenance({ item }: { item: Change }) {
   return <ul className="mt-2 flex flex-wrap gap-x-4 text-sm text-slate-600" aria-label="Published anomaly provenance">
@@ -18,7 +18,7 @@ export function ChangeProvenance({ item }: { item: Change }) {
 }
 export function ChangeSqlEvidence({ evidence: e }: { evidence: ChangeEvidence }) {
   return <details className="mt-3">
-            <summary className="cursor-pointer text-sm font-semibold text-blue-700">SQL to verify the source values</summary>
+            <summary className="cursor-pointer text-sm font-semibold text-blue-700">SQL evidence</summary>
             <pre className="mt-2 overflow-auto text-xs"><code>{`SELECT event_date, event_hour, ${e.metric}
 FROM public.hourly_campaign_metrics
 WHERE advertiser_id = $1
@@ -35,14 +35,14 @@ export default function ChangesPanel({ state }: { state: DisplayChangesState }) 
     const message = preview && state.status === "empty" ? { title: "No synthetic alerts for this selection", detail: "No fixture anomaly matches these filters. This is a synthetic preview and says nothing about live campaigns." } : emptyStates[state.status];
     return <>{batch}<section className="panel" role={state.status === "error" ? "alert" : "status"}>
       <h2 className="text-xl font-semibold">{message.title}</h2>
-      <p className="mt-3 max-w-2xl text-slate-600">{state.batchStatus ? "No approved cards are available for this selection." : message.detail}</p>
+      {message.detail && !state.batchStatus && <p className="mt-2 text-slate-600">{message.detail}</p>}
     </section>{diagnostics}</>;
   }
   return <>
     {batch}
-    <p className="investigation-note">{fmt(state.items.length)} {preview ? "synthetic alerts" : "published alerts"} · newest first</p>
-    {state.omitted > 0 && <p role="status" className="mb-4 text-sm text-amber-800">Some records could not be validated and were omitted.</p>}
-    {state.limited && <p role="status" className="mb-4 text-sm text-slate-600">Showing the latest 100 published alerts. Narrow the filters to see a smaller selection.</p>}
+    <p className="investigation-note">{fmt(state.items.length)} {preview ? "synthetic alerts" : "published alerts"}</p>
+    {state.omitted > 0 && <p role="status" className="mb-4 text-sm text-amber-800">Unvalidated records omitted.</p>}
+    {state.limited && <p role="status" className="mb-4 text-sm text-slate-600">Latest 100 alerts. Narrow the filters for earlier results.</p>}
     <section aria-label="Published anomaly explanations" className="space-y-5">
       {state.items.map(item => {
         const e = item.evidence;
@@ -53,7 +53,6 @@ export default function ChangesPanel({ state }: { state: DisplayChangesState }) 
               <h2 className="mt-1 text-xl font-semibold">{metric} {e.direction} baseline</h2></div>
             <span className={`rounded-full px-3 py-1 text-xs font-semibold ${e.direction === "above" ? "bg-amber-50 text-amber-800" : "bg-blue-50 text-blue-800"}`}>{preview ? "Synthetic statistical alert" : "Validated change"}</span>
           </div>
-          <p className="mt-4 text-slate-700">{campaignLabel(e.advertiser_id)} had unusually {e.direction === "above" ? "high" : "low"} hourly {e.metric}. Recorded {formatChangeNumber(e.observed_value)} {e.metric}, compared with a prior-hour baseline mean of {formatChangeNumber(e.baseline_mean)}.</p>
           {item.provider !== "deterministic" && <ChangeProvenance item={item} />}
           {preview && <p className="mt-3 text-xs font-semibold text-amber-800">Deterministic statistical description · not AI-generated</p>}
           <dl className="mt-4 grid gap-4 rounded-xl bg-slate-50 p-4 sm:grid-cols-3">
@@ -61,7 +60,7 @@ export default function ChangesPanel({ state }: { state: DisplayChangesState }) 
           </dl>
           <p className="mt-3 text-sm text-slate-600">Change from baseline: {percentageChange(e.observed_value, e.baseline_mean)}</p>
           <details className="mt-4 border-t border-slate-100 pt-4">
-            <summary className="cursor-pointer text-sm font-semibold text-blue-700">View baseline &amp; validation details</summary>
+            <summary className="cursor-pointer text-sm font-semibold text-blue-700">Baseline and validation</summary>
             <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
               {[["Baseline starts", e.baseline_window[0].replace("T", " ")], ["Baseline ends (exclusive)", e.baseline_window[1].replace("T", " ")],
                 ["Prior hourly observations", formatChangeNumber(e.baseline_sample_count)], ["Sample standard deviation", formatChangeNumber(e.baseline_stddev)],
@@ -70,7 +69,6 @@ export default function ChangesPanel({ state }: { state: DisplayChangesState }) 
             <p className="mt-4 text-sm text-slate-600">{causeStatement} This score describes deviation, not statistical significance. Only prior observations from the same advertiser are compared. Missing hours are never filled with zero.</p>
           </details>
           {!preview && <>
-            <p className="mt-3 text-sm">Check the affected campaign’s recorded-hour delivery and response before making changes.</p>
             <a className="workspace-link" href={href("/", { campaign: e.advertiser_id, from: e.observation_timestamp.slice(0, 10), to: e.observation_timestamp.slice(0, 10) }) + "#hourly"}>Inspect affected day</a>
             <ChangeSqlEvidence evidence={e} />
           </>}
@@ -78,6 +76,6 @@ export default function ChangesPanel({ state }: { state: DisplayChangesState }) 
       })}
     </section>
     {diagnostics}
-    <p className="mt-5 text-xs text-slate-500">{preview ? "Source: deterministic synthetic hourly observations; not live campaign data." : "Source: hourly campaign metrics. Only validated, published explanations are shown. Batch execution, withheld counts and insufficient history are not reported by this view."} Recorded-hour timezone is unconfirmed.</p>
+    <p className="mt-5 text-xs text-slate-500">{preview ? "Source: deterministic synthetic hourly observations; not live campaign data." : "Published hourly anomalies only."} Recorded-hour timezone is unconfirmed.</p>
   </>;
 }

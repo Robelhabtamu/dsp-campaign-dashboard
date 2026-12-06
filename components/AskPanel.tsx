@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { ASK_DISABLED, askError, readAskResponse, type AskResponse } from "@/lib/ask-contract";
-import { answerItems, formatMetricValue, isCtrColumn, metricLabel } from "@/lib/ask-presentation";
+import { answerItems, askCpaNote, formatMetricValue, isCpaColumn, isCtrColumn, metricLabel } from "@/lib/ask-presentation";
 import { ctrDefinition, fmt, type Filters } from "@/lib/metrics";
 
 export function AskResult({ result }: { result: AskResponse }) {
@@ -17,9 +17,10 @@ export function AskResult({ result }: { result: AskResponse }) {
     </div>}
     {result.status === "approved" && result.answer && <article className="panel">
       <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-semibold">{items?.length ? `${items[0].label} · ${items[0].value}` : answerLabel}</h2><span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">{answerLabel}</span></div>
+      {items?.[0].note && <p className="mt-2 text-sm">{items[0].note}. Use the campaign view for CPA.</p>}
       {items?.[0].label === "CTR" && <p className="mt-2 text-sm">{ctrDefinition}</p>}
-      {items && items.length > 1 ? <dl className="mt-4 grid gap-4 sm:grid-cols-2">{items.slice(1).map((item, i) => <div key={i} className="rounded-xl bg-slate-50 p-4"><dt className="text-sm text-slate-600">{item.label}</dt><dd className="mt-1 break-words text-2xl font-semibold">{item.value}{item.label === "CTR" && <span className="mt-1 block text-xs font-normal">{ctrDefinition}</span>}</dd></div>)}</dl> : !items && <p className="mt-3 whitespace-pre-wrap">{result.answer}</p>}
-      {result.evidence.some(e => e.limitReached) && <p className="mt-3 text-sm text-amber-800">The row limit was reached. Results may be incomplete.</p>}
+      {items && items.length > 1 ? <dl className="mt-4 grid gap-4 sm:grid-cols-2">{items.slice(1).map((item, i) => <div key={i} className="rounded-xl bg-slate-50 p-4"><dt className="text-sm text-slate-600">{item.label}</dt><dd className="mt-1 break-words text-2xl font-semibold">{item.value}{item.note && <span className="block text-xs font-normal">{item.note}</span>}{item.label === "CTR" && <span className="mt-1 block text-xs font-normal">{ctrDefinition}</span>}</dd></div>)}</dl> : !items && <p className="mt-3 whitespace-pre-wrap">{result.answer}</p>}
+      {result.evidence.some(e => e.limitReached) && <p className="mt-3 text-sm text-amber-800">Row limit reached. Results may be incomplete.</p>}
     </article>}
     {(result.status === "approved" || result.status === "withheld") && (model || generator || judge || generatedAt) && <ul className="flex flex-wrap gap-x-4 text-sm text-slate-600" aria-label="Answer provenance">
       {(model || generator) && <li>Generator {model ?? generator}</li>}
@@ -27,11 +28,10 @@ export function AskResult({ result }: { result: AskResponse }) {
       {generatedAt && <li>Generated <time dateTime={generatedAt}>{generatedAt}</time></li>}
     </ul>}
     {(result.executedSql.length > 0 || result.evidence.length > 0) && <details className="panel">
-      <summary className="cursor-pointer font-semibold">View SQL &amp; supporting evidence</summary>
+      <summary className="cursor-pointer font-semibold">SQL and evidence</summary>
       <div className="mt-5 space-y-5">
     {items && result.answer && <section>
       <h2 className="text-xl font-semibold">Validated claim references</h2>
-      <p className="mt-2 text-sm">Each reference identifies a supporting evidence table and row.</p>
       <ul className="mt-2 space-y-1 text-sm">{items.map((item, i) =>
         <li key={i}>{item.label} · evidence {item.evidence}, row {item.row}</li>)}</ul>
     </section>}
@@ -56,11 +56,11 @@ export function AskResult({ result }: { result: AskResponse }) {
       <p className="mt-3 text-sm text-slate-600">Source: {e.source === "synthetic_fixture" ? "SYNTHETIC FIXTURE — not live observations" : e.source === "database" ? "Database (reported by backend)" : "Not reported"}.
         {" "}SQL execution: {e.queryExecuted === true ? "Reported executed" : e.queryExecuted === false ? "Not executed" : "Not reported"}. Returned rows: {fmt(e.rows.length)}.</p>
       {e.sql && <details className="mt-3"><summary className="cursor-pointer font-semibold">SQL for this evidence</summary><pre className="mt-2 overflow-x-auto whitespace-pre-wrap text-sm"><code>{e.sql}</code></pre></details>}
-      <p className="my-3 text-sm text-slate-600">Bound parameters: {JSON.stringify(e.parameters)}. {e.limitReached ? "The row limit was reached; more rows may exist." : "Returned rows shown below."}</p>
+      <p className="my-3 text-sm text-slate-600">Bound parameters: {JSON.stringify(e.parameters)}. {e.limitReached ? "Row limit reached." : ""}</p>
       {e.rows.length === 0 ? <p>No evidence rows returned.</p> : <table>
         <caption className="sr-only">SQL evidence {i + 1}; no interpretation beyond the returned values</caption>
         <thead><tr>{e.columns.map((column, c) => <th scope="col" key={c}>{metricLabel(column)}{isCtrColumn(column) && <span className="block text-xs font-normal">{ctrDefinition}</span>}</th>)}</tr></thead>
-        <tbody>{e.rows.map((row, r) => <tr key={r}>{row.map((value, c) => <td key={c}>{value === null ? "Unavailable (NULL)" : formatMetricValue(e.columns[c], String(value))}</td>)}</tr>)}</tbody>
+        <tbody>{e.rows.map((row, r) => <tr key={r}>{row.map((value, c) => <td key={c}>{isCpaColumn(e.columns[c]) ? <>—<small className="block">{askCpaNote}</small></> : value === null ? "Unavailable (NULL)" : formatMetricValue(e.columns[c], String(value))}</td>)}</tr>)}</tbody>
       </table>}
     </section>)}
       </div>
@@ -68,7 +68,7 @@ export function AskResult({ result }: { result: AskResponse }) {
   </section>;
 }
 
-export default function AskPanel({ selection, enabled = false, demo }: { selection: Filters; enabled?: boolean; demo?: { aiAvailable: boolean } }) {
+export default function AskPanel({ selection, enabled = false, unavailableMessage, demo }: { selection: Filters; enabled?: boolean; unavailableMessage?: string; demo?: { aiAvailable: boolean } }) {
   const [question, setQuestion] = useState("");
   const [pending, setPending] = useState(false);
   const [result, setResult] = useState<AskResponse | null>(null);
@@ -89,13 +89,11 @@ export default function AskPanel({ selection, enabled = false, demo }: { selecti
     finally { setPending(false); }
   }
   return <>
-    {!enabled && <p className="panel mb-5" role="status">{demo ? "Synthetic submission needs a healthy backend and supported fixture filters." : ASK_DISABLED} You can draft a question, but submitting it is disabled.</p>}
+    {!enabled && <p className="panel mb-5" role="status">{demo ? "Synthetic submission unavailable for this scope." : unavailableMessage ?? "Question service not configured."}</p>}
     <form onSubmit={submit} className="panel">
       {demo && <>
-        <p className="mb-3 font-semibold">Synthetic scripted demo — selected-scope totals only, not a general AI chat.</p>
-        <p className="mb-3 text-sm">{demo.aiAvailable ? "AI mode requires an approved metered run; examples below use free scripted mode." : "Gemini/Cohere mode has no available approved run budget. The free scripted examples work without AI calls."}</p>
+        <p className="mb-3 text-sm">{demo.aiAvailable ? "AI mode requires an approved run." : "No approved Gemini/Cohere runs remain."}</p>
         <fieldset className="mb-4"><legend className="font-semibold">Supported synthetic examples</legend>
-          <p className="my-2 text-sm">Choose one to fill the question, then click Ask the Data. Answers use the current campaign and inclusive date filters.</p>
           <div className="flex flex-wrap gap-2">{[
             "How many click events are in the selected scope?",
             "How many impression events are in the selected scope?",
@@ -110,13 +108,17 @@ export default function AskPanel({ selection, enabled = false, demo }: { selecti
         ].map(example => <button type="button" key={example} disabled={pending} onClick={() => { setQuestion(example); setResult(null); }}>{example}</button>)}</div>
       </fieldset>}
       {demo && <label className="mb-4 block">Synthetic demo provider mode<select aria-label="Synthetic demo provider mode" className="ml-3 rounded border p-2" value={mode} onChange={event => setMode(event.target.value)}><option value="synthetic_scripted">Scripted simulation (free, no AI calls)</option><option value="synthetic_ai" disabled={!demo.aiAvailable}>Gemini + Cohere (approved run budget only)</option></select></label>}
-      <label htmlFor="ask-question" className="font-semibold">Your campaign data question</label>
+      <label htmlFor="ask-question" className="font-semibold">Campaign question</label>
       <textarea id="ask-question" className="mt-3 block min-h-32 w-full rounded-lg border border-slate-300 p-3" maxLength={1000}
         value={question} onChange={(event) => setQuestion(event.target.value)} required
-        placeholder="For example: How many click events did advertiser 1458 record?" aria-describedby="ask-help" />
-      <p id="ask-help" className="my-3 text-sm text-slate-600">Up to 1,000 characters. Approved campaign metrics only; revenue, profit, ROI and causal explanations are unavailable. {demo ? "Synthetic fixture only. Scripted mode supports selected-scope event totals; ‘demo withhold’ exercises rejection. Gemini/Cohere mode has a separate bounded paid-run allowance." : "Include an advertiser ID or say all advertisers. For comparisons, include two dates (YYYY-MM-DD)."}</p>
+        aria-describedby="ask-help" />
+      <p id="ask-help" className="my-3 text-sm text-slate-600">{demo ? "Scripted mode supports totals for the selected scope." : "Specify an advertiser or all advertisers. Include dates for comparisons."}</p>
       <button className="action disabled:cursor-not-allowed disabled:opacity-50" type="submit" disabled={!enabled || pending || !question.trim()}>{pending ? "Checking evidence…" : "Ask the Data"}</button>
     </form>
+    <details className="evidence-disclosure copy-disclosure">
+      <summary>Question limits</summary>
+      <p>1,000 characters. Revenue, profit, ROI and causal explanations are unavailable.</p>
+    </details>
     {result && <AskResult result={result} />}
   </>;
 }

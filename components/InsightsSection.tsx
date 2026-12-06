@@ -6,8 +6,8 @@ import { campaignLabel, href, type Filters } from "@/lib/metrics";
 
 export default async function InsightsSection({ selection }: { selection: Filters }) {
   const changes = await publishedChanges(selection);
-  return <section className="panel my-6" aria-label="Judged anomaly insights">
-    <h2 className="text-xl font-semibold">Judged anomaly insights</h2>
+  return <section className="panel my-6" aria-label="Published anomalies">
+    <h2 className="text-xl font-semibold">Published anomalies</h2>
     {changes.status === "ready" ? <ul className="my-4 space-y-3">
       {changes.items.slice(0, 3).map(item => {
         const e = item.evidence;
@@ -20,7 +20,7 @@ export default async function InsightsSection({ selection }: { selection: Filter
           <ChangeSqlEvidence evidence={e} />
         </li>;
       })}
-    </ul> : <p className="my-3" role="status">{changes.status === "empty" ? "No approved anomalies are published for this selection. Batch status is unavailable." : "Published anomaly insights are unavailable."}</p>}
-    <Link href={href("/changes", selection)} className="workspace-link">View What Changed and its evidence</Link>
+    </ul> : <p className="my-3" role="status">{changes.status === "empty" ? "No published anomalies. Detection status is unknown." : changes.status === "unconfigured" ? "Anomaly service not configured." : "Anomaly service unavailable."}</p>}
+    <Link href={href("/changes", selection)} className="workspace-link">What Changed</Link>
   </section>;
 }

@@ -44,6 +44,18 @@ export function cpa(cost: number | null, conversions: number | null) {
   return (conversions ?? 0) >= cpaMinimum ? ratio(cost, conversions) : null;
 }
 
+export const cpaUnit = "Scaled units / conversion";
+
+export function cpaDisplay(cost: number | null, conversions: number | null) {
+  const value = cpa(cost, conversions);
+  const note = cost === null ? "Incomplete cost data"
+    : conversions === null ? "Conversion count unavailable"
+    : conversions === 0 ? "No conversions"
+    : conversions < cpaMinimum ? `Insufficient conversions (${fmt(conversions)})`
+    : cpaUnit;
+  return { value, text: value === null ? "—" : fmt(value, 1), note };
+}
+
 export function days(from: string, to: string): string[] {
   const result: string[] = [];
   for (

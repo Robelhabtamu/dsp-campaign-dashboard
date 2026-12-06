@@ -1,32 +1,33 @@
-import DashboardNavigation from "@/components/DashboardNavigation";
 import { campaignLabel, ids, type Filters as Selection } from "@/lib/metrics";
 export default function Filters({
   value,
   dates,
   route,
   campaignIds = ids,
-  showNavigation = true,
+  compact = false,
+  showCampaign = true,
   extra,
 }: {
   value: Selection;
   dates: string[];
-  route: "/" | "/pacing" | "/auction" | "/changes" | "/ask";
+  route: "/" | "/pacing" | "/auction" | "/changes" | "/ask" | "/data-health";
   campaignIds?: string[];
-  showNavigation?: boolean;
+  compact?: boolean;
+  showCampaign?: boolean;
   extra?: import("react").ReactNode;
 }) {
   return (
     <>
-      {showNavigation && <DashboardNavigation route={route} value={value} />}
       <form
         key={`${value.campaign}-${value.from}-${value.to}`}
         action={route}
         method="get"
-        className="panel mb-6 grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-5"
+        className={compact ? (showCampaign ? "workspace-filters" : "workspace-filters workspace-date-filters") : "panel mb-6 grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-5"}
+        aria-label="Campaign and date filters"
       >
-        <label>
+        {showCampaign ? <label>
           Campaign
-          <select name="campaign" defaultValue={value.campaign}>
+          <select aria-label="Campaign" name="campaign" defaultValue={value.campaign}>
             <option value="all">All campaigns</option>
             {campaignIds.map((id) => (
               <option key={id} value={id}>
@@ -34,7 +35,7 @@ export default function Filters({
               </option>
             ))}
           </select>
-        </label>
+        </label> : <input type="hidden" name="campaign" value={value.campaign} />}
         <label>
           From date
           <input
@@ -62,7 +63,7 @@ export default function Filters({
           Apply filters
         </button>
         <a
-          className="rounded-lg border border-slate-300 px-4 py-3 text-center text-blue-700"
+          className={compact ? "workspace-reset" : "rounded-lg border border-slate-300 px-4 py-3 text-center text-blue-700"}
           href={route}
         >
           Reset filters

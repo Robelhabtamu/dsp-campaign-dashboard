@@ -7,7 +7,7 @@ export default function Error({
 }) {
   return (
     <main className="dashboard">
-      <section className="panel" role="alert">
+      <section className="panel workspace-alert" role="alert">
         <h1 className="text-2xl font-bold">
           Campaign data could not be loaded
         </h1>

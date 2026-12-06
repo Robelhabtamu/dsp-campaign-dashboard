@@ -103,6 +103,12 @@ export default function AskPanel({ selection, enabled = false, demo }: { selecti
           ].map(example => <button key={example} type="button" className="rounded border border-blue-300 px-3 py-2 text-left text-blue-700" disabled={!enabled || pending} onClick={() => { setMode("synthetic_scripted"); setQuestion(example); setResult(null); }}>{example}</button>)}</div>
         </fieldset>
       </>}
+      {!demo && <fieldset className="mb-4"><legend className="font-semibold">Suggested questions</legend>
+        <div className="workspace-segments mt-2">{[
+          "What was the total recorded cost for all advertisers from 2013-06-06 to 2013-06-12?",
+          "How many conversion events did advertiser 3358 record from 2013-06-06 to 2013-06-12?",
+        ].map(example => <button type="button" key={example} disabled={pending} onClick={() => { setQuestion(example); setResult(null); }}>{example}</button>)}</div>
+      </fieldset>}
       {demo && <label className="mb-4 block">Synthetic demo provider mode<select aria-label="Synthetic demo provider mode" className="ml-3 rounded border p-2" value={mode} onChange={event => setMode(event.target.value)}><option value="synthetic_scripted">Scripted simulation (free, no AI calls)</option><option value="synthetic_ai" disabled={!demo.aiAvailable}>Gemini + Cohere (approved run budget only)</option></select></label>}
       <label htmlFor="ask-question" className="font-semibold">Your campaign data question</label>
       <textarea id="ask-question" className="mt-3 block min-h-32 w-full rounded-lg border border-slate-300 p-3" maxLength={1000}

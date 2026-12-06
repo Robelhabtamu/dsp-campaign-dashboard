@@ -1,4 +1,8 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { AudioLines } from "lucide-react";
+import DashboardNavigation from "@/components/DashboardNavigation";
+import WorkspaceNavigation from "@/components/WorkspaceNavigation";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -8,29 +12,30 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className="h-full antialiased"
-    >
-      <body className="min-h-full bg-slate-50 text-slate-900">
-        <header className="border-b border-slate-200 bg-white">
-          <div className="mx-auto max-w-7xl px-5 py-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="text-xl font-bold text-blue-700">
-                DSP Campaign Analytics
-              </span>
-              <span className="rounded-full border border-slate-200 px-3 py-1 text-xs text-slate-600">
-                Historical analysis · June 6–12, 2013
-              </span>
+    <html lang="en" className="antialiased">
+      <body>
+        <a className="skip-link" href="#workspace-content">Skip to content</a>
+        <div className="workspace">
+          <aside className="workspace-sidebar">
+            <div className="workspace-brand">
+              <span className="workspace-mark"><AudioLines size={18} aria-hidden="true" /></span>
+              <span>DSP Campaign Analyst</span>
             </div>
+            <Suspense fallback={<DashboardNavigation />}>
+              <WorkspaceNavigation />
+            </Suspense>
+            <div className="workspace-dataset">
+              <strong>iPinYou historical dataset</strong>
+              <span>June 6–12, 2013</span>
+            </div>
+          </aside>
+          <div id="workspace-content" className="workspace-body" tabIndex={-1}>
+            {children}
+            <footer className="workspace-footer">
+              Bid and paid prices use raw dataset units. Recorded costs use scaled units.
+            </footer>
           </div>
-        </header>
-
-        {children}
-
-        <footer className="mx-auto w-full max-w-7xl px-5 py-6 text-xs text-slate-500">
-          Historical dataset. Bid and paid prices use raw dataset units. Recorded costs use scaled units.
-        </footer>
+        </div>
       </body>
     </html>
   );

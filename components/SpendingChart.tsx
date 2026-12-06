@@ -45,14 +45,16 @@ export default function SpendingChart({
             <Line
               dataKey="actual"
               name="Actual cumulative cost"
-              stroke="#2563eb"
+              stroke="var(--accent)"
+              isAnimationActive={false}
               strokeWidth={2}
               connectNulls={false}
             />
             <Line
               dataKey="planned"
               name="DEMO even spending plan"
-              stroke="#d97706"
+              stroke="var(--warning)"
+              isAnimationActive={false}
               strokeDasharray="5 5"
               dot={{ r: 3 }}
             />

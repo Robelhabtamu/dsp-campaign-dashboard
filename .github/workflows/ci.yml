@@ -20,4 +20,6 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run lint
+      - run: npx --no-install next typegen
+      - run: npx --no-install tsc --noEmit
       - run: npm run build

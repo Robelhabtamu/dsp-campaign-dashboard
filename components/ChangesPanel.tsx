@@ -1,4 +1,4 @@
-import { campaignLabel, fmt } from "@/lib/metrics";
+import { campaignLabel, fmt, href } from "@/lib/metrics";
 import { batchMessages, causeStatement, formatChangeNumber, type Change, type ChangeEvidence } from "@/lib/changes";
 
 import { percentageChange, type DisplayChangesState } from "@/lib/changes-preview";
@@ -40,20 +40,14 @@ export default function ChangesPanel({ state }: { state: DisplayChangesState }) 
   }
   return <>
     {batch}
-    <section className="mb-6 grid gap-4 sm:grid-cols-3" aria-label="Published changes summary">
-      {[
-        [preview ? "Synthetic alerts" : "Published alerts", state.items.length] as const,
-        ["Above baseline", state.items.filter(item => item.evidence.direction === "above").length] as const,
-        ["Below baseline", state.items.filter(item => item.evidence.direction === "below").length] as const,
-      ].map(([label, value]) => <div key={label} className="panel"><p className="text-sm text-slate-600">{label}</p><p className="mt-2 text-3xl font-semibold">{fmt(value)}</p></div>)}
-    </section>
+    <p className="investigation-note">{fmt(state.items.length)} {preview ? "synthetic alerts" : "published alerts"} · newest first</p>
     {state.omitted > 0 && <p role="status" className="mb-4 text-sm text-amber-800">Some records could not be validated and were omitted.</p>}
     {state.limited && <p role="status" className="mb-4 text-sm text-slate-600">Showing the latest 100 published alerts. Narrow the filters to see a smaller selection.</p>}
     <section aria-label="Published anomaly explanations" className="space-y-5">
       {state.items.map(item => {
         const e = item.evidence;
         const metric = e.metric.charAt(0).toUpperCase() + e.metric.slice(1);
-        return <article key={item.id} className="panel">
+        return <article key={item.id} id={`anomaly-${encodeURIComponent(item.id)}`} className="panel anomaly-card">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div><p className="text-sm text-slate-500">{campaignLabel(e.advertiser_id)} · <time dateTime={e.observation_timestamp}>{e.observation_timestamp.slice(0, 10)} at {e.observation_timestamp.slice(11, 16)}</time></p>
               <h2 className="mt-1 text-xl font-semibold">{metric} {e.direction} baseline</h2></div>
@@ -75,7 +69,11 @@ export default function ChangesPanel({ state }: { state: DisplayChangesState }) 
             </dl>
             <p className="mt-4 text-sm text-slate-600">{causeStatement} This score describes deviation, not statistical significance. Only prior observations from the same advertiser are compared. Missing hours are never filled with zero.</p>
           </details>
-          {!preview && <ChangeSqlEvidence evidence={e} />}
+          {!preview && <>
+            <p className="mt-3 text-sm">Check the affected campaign’s recorded-hour delivery and response before making changes.</p>
+            <a className="workspace-link" href={href("/", { campaign: e.advertiser_id, from: e.observation_timestamp.slice(0, 10), to: e.observation_timestamp.slice(0, 10) }) + "#hourly"}>Inspect affected day</a>
+            <ChangeSqlEvidence evidence={e} />
+          </>}
         </article>;
       })}
     </section>

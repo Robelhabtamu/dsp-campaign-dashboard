@@ -2081,7 +2081,15 @@
     "withheld_rate": null,
     "fallback_rate": null,
     "by_day": [],
-    "log_window": null
+    "log_window": null,
+    "offline_outcomes": {
+      "approved": 21,
+      "error": 2,
+      "unanswerable": 6,
+      "withheld": 4
+    },
+    "offline_run_date": "2026-12-03",
+    "live_judge_verdicts": 0
   },
   "operational": null
 }

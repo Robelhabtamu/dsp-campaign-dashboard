@@ -1,6 +1,6 @@
 import { replayAuctionMetrics, type ReplayAuctionRow } from "@/lib/auction";
 import snapshot from "@/data/week4.json";
-import { campaignLabel, days, fmt, percent, type Filters } from "@/lib/metrics";
+import { campaignLabel, days, fmt, href, percent, type Filters } from "@/lib/metrics";
 
 type Replay = {
   date: string;
@@ -26,20 +26,36 @@ const loadTime = new Intl.DateTimeFormat("en-GB", {
   dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Addis_Ababa",
 });
 
-export function AuctionEvidence({ selection }: { selection: Filters }) {
+export function AuctionEvidence({ selection, exchange }: { selection: Filters; exchange?: string }) {
   const source = replays.filter(r => r.auction);
   const selected = source.filter(r => r.date >= selection.from && r.date <= selection.to);
   const complete = days(selection.from, selection.to).every(date =>
     selected.some(day => day.date === date && day.auction?.missing_hours?.length === 0));
   const latest = selected.map(day => day.last_success).filter(Boolean).sort().at(-1);
   const rows = replayAuctionMetrics(selected.flatMap(day => day.auction?.rows ?? []).filter(row =>
-    selection.campaign === "all" || selection.campaign === row.advertiser));
-  return <section className="panel mt-6 overflow-x-auto">
+    (selection.campaign === "all" || selection.campaign === row.advertiser) && (!exchange || row.exchange === exchange)));
+  const maxPrice = Math.max(0, ...rows.flatMap(row => [row.averageBid ?? 0, row.averagePaid ?? 0]));
+  return <section className="panel mt-6">
     <h2 className="text-xl font-semibold">Auction health by campaign and exchange</h2>
     <p className="my-3 text-sm text-slate-600">Win rate divides matched distinct winning bids by all distinct logged bids. The calculation sums daily counts within each campaign and exchange. Price means weight each day by its usable winning-impression price counts and use raw dataset units.</p>
     <p className="my-3 text-sm text-slate-600">Static replay snapshot · source dates {source[0]?.date} to {source.at(-1)?.date}. Latest successful replay in this selection {latest ? <time dateTime={latest}>{loadTime.format(new Date(latest))} Addis Ababa</time> : "unavailable"}.</p>
     {rows.length ? <>
       <p className="my-3 text-sm text-slate-600">Replay coverage in this selection · {selected.map(r => r.date).join(", ")}. A rate is unavailable when a day lacks bid coverage, an observed win cannot be matched, or the bid denominator is zero. A 0% rate indicates positive bid coverage with no observed wins.</p>
+      <ul className="auction-comparison">{rows.map(row => {
+        const target = new URL(href("/auction", { ...selection, campaign: row.campaign }), "https://dashboard.invalid");
+        target.searchParams.set("exchange", row.exchange);
+        return <li key={`${row.campaign}/${row.exchange}`}>
+          <a className="workspace-link" href={target.pathname + target.search + "#price-quality"}>{campaignLabel(row.campaign)} · Exchange {row.exchange}</a>
+          <div className="auction-price-bars">
+            {[["Average bid", row.averageBid], ["Average paid", row.averagePaid]].map(([label, value]) => {
+              const amount = typeof value === "number" ? value : null;
+              return <div key={label}><span>{label}</span><span aria-hidden="true" className="comparison-track"><span style={{width: `${maxPrice && amount !== null ? amount / maxPrice * 100 : 0}%`}} /></span><strong>{fmt(amount, 1)}</strong></div>;
+            })}
+          </div>
+          <p>Matched win rate: <strong>{percent(complete ? row.winRate : null, 1)}</strong></p>
+        </li>;
+      })}</ul>
+      <details className="evidence-disclosure mt-4"><summary>Exact exchange evidence</summary><div className="table-scroll" tabIndex={0} role="region" aria-label="Exchange evidence table">
       <table>
         <thead><tr>{["Campaign", "Exchange", "Bids", "Win rate", "Average bid (raw units)", "Average paid (raw units)"].map(h => <th key={h} scope="col">{h}</th>)}</tr></thead>
         <tbody>{rows.map(row => <tr key={`${row.campaign}-${row.exchange}`}>
@@ -48,12 +64,39 @@ export function AuctionEvidence({ selection }: { selection: Filters }) {
           <td>{fmt(row.averageBid, 1)}</td><td>{fmt(row.averagePaid, 1)}</td>
         </tr>)}</tbody>
       </table>
+      </div></details>
     </> : <p role="status">No replayed bids for this selection.</p>}
   </section>;
 }
 
+function selectedReplay(selection: Filters) {
+  return replays.filter(day => day.date >= selection.from && day.date <= selection.to);
+}
+
+export function ReplayHealthSummary({ selection }: { selection: Filters }) {
+  const selected = selectedReplay(selection);
+  const expected = days(selection.from, selection.to).length;
+  const reconciled = selected.filter(day => day.reconciliation === "passed").length;
+  const exported = snapshot.monitoring.exported_at;
+  return (
+    <section className="panel overview-health" aria-labelledby="overview-health-title">
+      <h2 id="overview-health-title">Data health</h2>
+      <p className="overview-health-source">Historical replay · all campaigns</p>
+      {selected.length ? (
+        <p className="overview-health-result" data-state={reconciled === expected ? "complete" : "incomplete"}>
+          <strong>{reconciled}/{expected}</strong> days reconciled
+        </p>
+      ) : <p role="status">Replay evidence is unavailable for these dates.</p>}
+      {exported && <p className="overview-health-source">
+        Exported <time dateTime={exported}>{loadTime.format(new Date(exported))}</time> Addis Ababa
+      </p>}
+      <a className="workspace-link" href={href("/data-health", selection)}>Inspect replay evidence</a>
+    </section>
+  );
+}
+
 export function DataHealth({ selection }: { selection: Filters }) {
-  const selected = replays.filter(r => r.date >= selection.from && r.date <= selection.to);
+  const selected = selectedReplay(selection);
   const last = selected.map(r => r.last_success).filter(Boolean).sort().at(-1);
   const exported = snapshot.monitoring.exported_at;
   return <section className="panel mt-6 overflow-x-auto">
@@ -125,15 +168,24 @@ export function EvaluationEvidence() {
   const trend: { date: string; requests: number; judge_decisions: number; judge_pass_rate: number | null;
     withheld_rate: number | null; fallback_rate: number | null }[] = e.by_day;
   const rate = (value: number | null) => value === null ? "Unavailable" : percent(value * 100, 1);
+  const withheld = e.offline_outcomes?.withheld;
+  const offlinePassRate = e.offline_cases ? rate(e.offline_passed / e.offline_cases) : "Unavailable";
   return <><section className="panel mt-6">
     <h2 className="text-xl font-semibold">Offline AI evaluation</h2>
+    <p className="mt-2 text-sm text-slate-600">
+      Scripted Ask agent checks using synthetic SQLite evidence.
+      {e.offline_run_date && <> Last verified <time dateTime={e.offline_run_date}>{e.offline_run_date}</time>.</>}
+      {" "}Live model quality and PostgreSQL permissions are outside this evaluation.
+    </p>
     <dl className="mt-3 grid gap-3 sm:grid-cols-2">
       {[
-        ["Scripted offline cases", `${e.offline_passed}/${e.offline_cases} passed`],
-        ["Promptfoo pass rate", e.promptfoo_pass_rate === null ? "No Promptfoo CLI run recorded" : rate(e.promptfoo_pass_rate)],
-        ["Judge agreement", e.judge_agreement === null ? `Pending · ${e.human_labels}/${e.required_labels} human labels` : rate(e.judge_agreement)],
+        ["Scripted offline pass rate", `${offlinePassRate} · ${e.offline_passed}/${e.offline_cases} cases passed`],
+        ["Scripted withholding", withheld == null || !e.offline_cases ? "Unavailable" : `${withheld}/${e.offline_cases} cases · ${rate(withheld / e.offline_cases)}`],
+        ["Scripted Promptfoo CLI pass rate", e.promptfoo_pass_rate === null ? "Unavailable · no CLI run recorded" : rate(e.promptfoo_pass_rate)],
+        ["Human–Cohere agreement", e.judge_agreement === null ? `Unavailable · ${e.human_labels}/${e.required_labels} human labels · ${e.live_judge_verdicts}/${e.required_labels} live judge verdicts` : rate(e.judge_agreement)],
       ].map(([label, value]) => <div key={label}><dt className="font-semibold">{label}</dt><dd>{value}</dd></div>)}
     </dl>
+    <p className="mt-3 text-sm text-slate-600">Withholding measures outcomes in a deliberately constructed test suite.</p>
   </section>
     <OperationalEvidence summary={snapshot.operational} />
     {!snapshot.operational && trend.length > 0 && <section className="panel mt-6">

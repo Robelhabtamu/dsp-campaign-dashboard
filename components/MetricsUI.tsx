@@ -33,9 +33,11 @@ export function ResultsTable({
   rows: Row[];
 }) {
   return (
-    <section className="panel mt-6 overflow-x-auto">
-      <h2 className="mb-4 text-xl font-semibold">{title}</h2>
-      <p className="mb-3 text-sm text-slate-600">{ctrComparisonRule} {cpaRule}</p>
+    <section className="panel overview-table">
+      <h2>{title}</h2>
+      <p>{ctrDefinition} {ctrComparisonRule} {cpaRule}</p>
+      <p className="table-scroll-hint">Scroll horizontally to see all metrics.</p>
+      <div className="table-scroll" role="region" aria-label={title + " table"} tabIndex={0}>
       <table>
         <caption className="sr-only">
           {title}; costs in scaled dataset units
@@ -67,7 +69,7 @@ export function ResultsTable({
                 <th scope="row">{g.label}</th>
                 <td>{fmt(t.impressions)}</td>
                 <td>{fmt(t.clicks)}</td>
-                <td>{percent(comparisonCtr(t.clicks, t.impressions))}<span className="mt-1 block max-w-48 text-xs text-slate-600">{ctrDefinition}{t.impressions === null ? " Coverage is incomplete." : t.impressions < ctrComparisonMinimum ? " Below the 10,000-impression comparison minimum." : ""}</span></td>
+                <td>{percent(comparisonCtr(t.clicks, t.impressions))}<span className="sr-only">{ctrDefinition}{t.impressions === null ? " Coverage is incomplete." : t.impressions < ctrComparisonMinimum ? " Below the 10,000-impression comparison minimum." : ""}</span></td>
                 <td>{fmt(t.conversions)}</td>
                 <td>{fmt(t.cost)}</td>
                 <td>{fmt(ratio(t.cost, t.clicks), 1)}</td>
@@ -78,6 +80,7 @@ export function ResultsTable({
           })}
         </tbody>
       </table>
+      </div>
     </section>
   );
 }

@@ -1,48 +1,40 @@
 import Link from "next/link";
+import { Activity, BookOpen, ChartNoAxesCombined, Gauge, LayoutDashboard, MessageSquare } from "lucide-react";
 import { href, type Filters as Selection } from "@/lib/metrics";
 
-type Route = "/" | "/pacing" | "/auction" | "/changes" | "/ask" | "/definitions";
+const routes = [
+  { path: "/", label: "Overview", icon: LayoutDashboard },
+  { path: "/auction", label: "Auction Analysis", shortLabel: "Auction", icon: ChartNoAxesCombined },
+  { path: "/pacing", label: "Budget & pacing", shortLabel: "Pacing", icon: Gauge },
+  { path: "/changes", label: "What Changed", shortLabel: "Changes", icon: Activity },
+  { path: "/ask", label: "Ask the Data", icon: MessageSquare },
+  { path: "/data-health", label: "Data health", icon: Activity },
+  { path: "/definitions", label: "Metric definitions", shortLabel: "Definitions", icon: BookOpen },
+] as const;
 
-export default function DashboardNavigation({ route, value }: { route: Route; value?: Selection }) {
-  const destination = (path: Route) => value ? href(path, value) : path;
+export default function DashboardNavigation({
+  route,
+  value,
+  query,
+}: {
+  route?: string;
+  value?: Selection;
+  query?: string;
+}) {
   return (
-      <nav
-        aria-label="Dashboard navigation"
-        className="my-5 flex flex-wrap gap-5 text-blue-700"
-      >
+    <nav aria-label="Dashboard navigation" className="workspace-navigation">
+      {routes.map(({ path, label, icon: Icon, ...item }) => (
         <Link
-          aria-current={route === "/" ? "page" : undefined}
-          href={destination("/")}
+          key={path}
+          aria-current={route === path ? "page" : undefined}
+          href={path === "/definitions" ? path : query ? `${path}?${query}` : value ? href(path, value) : path}
+          aria-label={label}
         >
-          Overview
+          <Icon size={16} strokeWidth={1.7} aria-hidden="true" />
+          <span className="workspace-nav-label">{label}</span>
+          <span className="workspace-nav-short" aria-hidden="true">{"shortLabel" in item ? item.shortLabel : label}</span>
         </Link>
-        <Link
-          aria-current={route === "/pacing" ? "page" : undefined}
-          href={destination("/pacing")}
-        >
-          Budget &amp; pacing
-        </Link>
-        <Link
-          aria-current={route === "/auction" ? "page" : undefined}
-          href={destination("/auction")}
-        >
-          Auction Analysis
-        </Link>
-        <Link
-          aria-current={route === "/changes" ? "page" : undefined}
-          href={destination("/changes")}
-        >
-          What Changed
-        </Link>
-        <Link
-          aria-current={route === "/ask" ? "page" : undefined}
-          href={destination("/ask")}
-        >
-          Ask the Data
-        </Link>
-        <Link aria-current={route === "/definitions" ? "page" : undefined} href="/definitions">
-          Metric definitions
-        </Link>
-      </nav>
+      ))}
+    </nav>
   );
 }

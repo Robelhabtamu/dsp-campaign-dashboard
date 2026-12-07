@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { auctionMetrics, type AuctionRow } from "../lib/auction.ts";
+import { auctionMetrics, replayAuctionMetrics, type AuctionRow } from "../lib/auction.ts";
 import { filters, href } from "../lib/metrics.ts";
 
 const row = (changes: Partial<AuctionRow> = {}): AuctionRow => ({
@@ -85,4 +85,28 @@ test("filters persist across auction, performance and pacing links", () => {
   }
   assert.ok(filters({ from: dates[1], to: dates[0] }, dates).error);
   assert.ok(filters({ campaign: "unknown" }, dates).error);
+});
+
+test("campaign/exchange replay totals weight usable prices and require matched wins", () => {
+  const day = { advertiser: "1458", exchange: "1", bid_requests: 100, matched_wins: 20,
+    observed_wins: 20, avg_bid: 100, avg_paid: 50, bid_price_rows: 20, paid_price_rows: 10 };
+  const next = { ...day, bid_requests: 300, matched_wins: 60, observed_wins: 60,
+    avg_bid: 20, avg_paid: 10, bid_price_rows: 60, paid_price_rows: 30 };
+  assert.deepEqual(replayAuctionMetrics([day, next]), [{
+    campaign: "1458", exchange: "1", bidRequests: 400, winRate: 20, averageBid: 40, averagePaid: 20,
+  }]);
+  const [unreconciled] = replayAuctionMetrics([day, { ...next, observed_wins: 61 }]);
+  assert.equal(unreconciled.winRate, null);
+});
+
+test("replay win rate pools unequal denominators and distinguishes zero from unavailable", () => {
+  const day = { advertiser: "1458", exchange: "1", bid_requests: 100, matched_wins: 20,
+    observed_wins: 20, avg_bid: 100, avg_paid: 50, bid_price_rows: 20, paid_price_rows: 10 };
+  const noWins = { ...day, bid_requests: 300, matched_wins: 0, observed_wins: 0,
+    avg_bid: null, avg_paid: null, bid_price_rows: 0, paid_price_rows: 0 };
+  assert.equal(replayAuctionMetrics([day, noWins])[0].winRate, 5);
+  assert.equal(replayAuctionMetrics([noWins])[0].winRate, 0);
+  assert.equal(replayAuctionMetrics([{ ...noWins, bid_requests: 0 }])[0].winRate, null);
+  assert.equal(replayAuctionMetrics([day, { ...day, avg_paid: null }])[0].averagePaid, null);
+  assert.equal(replayAuctionMetrics([{ ...day, matched_wins: 101, observed_wins: 101 }])[0].winRate, null);
 });

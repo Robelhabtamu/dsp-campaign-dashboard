@@ -3,60 +3,39 @@ import sql from "@/lib/db";
 import { hourlyMetrics } from "@/lib/hourly";
 import { dailyRows } from "@/lib/data";
 import {
+  campaignLabel,
+  cpaDisplay,
+  cpaRule,
+  ctrDefinition,
   days,
   filters,
   fmt,
+  href,
+  comparisonCtr,
   ids,
+  percent,
   ratio,
   summarize,
+  type Filters as Selection,
   type Params,
+  type Row,
 } from "@/lib/metrics";
+import Link from "next/link";
+import CampaignComparison from "@/components/CampaignComparison";
+import OverviewMetrics from "@/components/OverviewMetrics";
 import Filters from "@/components/Filters";
-import { Cards, ResultsTable } from "@/components/MetricsUI";
+import { ResultsTable } from "@/components/MetricsUI";
 import PerformanceInsights from "@/components/PerformanceInsights";
 import HourlyChart from "@/components/HourlyChart";
-import InsightsPanel from "@/components/InsightsPanel";
+import { ReplayHealthSummary } from "@/components/ReplayEvidence";
+import LinkedCtr from "@/components/LinkedCtr";
 import InsightsSection from "@/components/InsightsSection";
 
-async function Performance({
-  searchParams,
-}: {
-  searchParams: Promise<Params>;
+async function HourlyActivity({ selection: f, rows, campaigns }: {
+  selection: Selection;
+  rows: Row[];
+  campaigns: string[];
 }) {
-  const params = await searchParams;
-  const rows = await dailyRows();
-  const dates = [...new Set(rows.map((r) => r.date))].sort();
-  const f = filters(params, dates);
-  const campaigns = f.campaign === "all" ? ids : [f.campaign];
-  if (!rows.length)
-    return (
-      <div className="panel" role="status">
-        No campaign data available. Daily metrics have not been loaded.
-      </div>
-    );
-  const heading = (
-    <>
-      <h1 className="text-3xl font-bold">Campaign performance</h1>
-      <Filters route="/" value={f} dates={dates} />
-    </>
-  );
-  if (f.error) return heading;
-  const t = summarize(rows, campaigns, f.from, f.to);
-  const selectedDays = days(f.from, f.to);
-  // Build every expected campaign/day, retaining missing coverage as null in charts.
-  const chartRows = selectedDays.flatMap((date) =>
-    campaigns.map((id) => {
-      const total = summarize(rows, [id], date, date);
-      return {
-        date,
-        advertiser_id: id,
-        impressions: total.impressions,
-        clicks: total.clicks,
-        cost: total.cost,
-        incomplete: !total.complete,
-      };
-    }),
-  );
   const hourly = await sql`
     SELECT event_date::text AS date, advertiser_id, event_hour, impressions, clicks
     FROM public.hourly_campaign_metrics
@@ -77,87 +56,108 @@ async function Performance({
     f.from,
     f.to,
   );
+  return <HourlyChart key={`${f.campaign}-${f.from}-${f.to}`} data={hourlyData} />;
+}
+
+async function Performance({
+  searchParams,
+}: {
+  searchParams: Promise<Params>;
+}) {
+  const params = await searchParams;
+  const rows = await dailyRows();
+  const dates = [...new Set(rows.map((r) => r.date))].sort();
+  const f = filters(params, dates);
+  const campaigns = f.campaign === "all" ? ids : [f.campaign];
+  const heading = <header className="overview-heading">
+    <h1>Campaign overview</h1>
+    <p className="overview-source">Historical iPinYou data</p>
+  </header>;
+  if (!rows.length) return <>
+    {heading}
+    <p className="workspace-status" role="status">No campaign data for this period.</p>
+  </>;
+  const controls = <>
+    {heading}
+    {f.campaign !== "all" && <Link className="workspace-link" href={href("/", { ...f, campaign: "all" })}>← Compare all campaigns</Link>}
+    <Filters compact route="/" value={f} dates={dates} />
+  </>;
+  if (f.error) return controls;
+  const t = summarize(rows, campaigns, f.from, f.to);
+  const acquisition = cpaDisplay(t.cost, t.conversions);
+  const selectedDays = days(f.from, f.to);
+  // Build every expected campaign/day, retaining missing coverage as null in charts.
+  const chartRows = selectedDays.flatMap((date) =>
+    campaigns.map((id) => {
+      const total = summarize(rows, [id], date, date);
+      return {
+        date,
+        advertiser_id: id,
+        impressions: total.impressions,
+        clicks: total.clicks,
+        cost: total.cost,
+        conversions: total.conversions,
+        incomplete: !total.complete,
+      };
+    }),
+  );
   return (
     <>
-      {heading}
-      <p className="mb-5 text-sm text-slate-600">
-        {f.campaign === "all" ? "All campaigns" : `Advertiser ${f.campaign}`} ·{" "}
-        {f.from} to {f.to} (inclusive)
-      </p>
+      {controls}
       {!t.complete && (
-        <p role="status" className="panel mb-5 text-amber-800">
-          Campaign-day coverage is incomplete. Aggregate metrics are
-          unavailable; missing records do not mean zero activity.
+        <p role="status" className="workspace-status workspace-warning">
+          Incomplete campaign coverage. Totals are unavailable.
         </p>
       )}
       {t.complete && !t.costComplete && (
-        <p role="status" className="panel mb-5 text-amber-800">
-          Some cost records are missing or unusable. Cost totals and ratios are
-          unavailable.
+        <p role="status" className="workspace-status workspace-warning">
+          Incomplete cost coverage. Spend and cost ratios are unavailable.
         </p>
       )}
-      <Cards
-        items={[
-          {
-            label: "Spending",
-            value: fmt(t.cost, 3),
-            definition:
-              "Total recorded spending in scaled dataset units, not a known currency.",
-          },
-          {
-            label: "Cost per click",
-            value: fmt(ratio(t.cost, t.clicks), 3),
-            definition:
-              "Average spending for each click, in scaled dataset units.",
-          },
-          {
-            label: "Ad views",
-            value: fmt(t.impressions),
-            definition: "Number of times ads were displayed.",
-          },
-          {
-            label: "Clicks",
-            value: fmt(t.clicks),
-            definition: "Recorded click events, including repeat clicks.",
-          },
-          {
-            label: "Click rate",
-            value: t.impressions
-              ? `${fmt(ratio(t.clicks, t.impressions, 100), 4)}%`
-              : "Unavailable",
-            definition:
-              "Clicks for every 100 ad views, including repeat clicks.",
-          },
-          {
-            label: "Conversions",
-            value: fmt(t.conversions),
-            definition:
-              "Number of tracked conversion events; these are not confirmed sales.",
-          },
-          {
-            label: "Cost per 1,000 views",
-            value: fmt(ratio(t.cost, t.impressions, 1000), 3),
-            definition:
-              "Average spending for 1,000 ad views, in scaled dataset units.",
-          },
-          {
-            label: "Prices above bid",
-            value: fmt(t.priceFlags),
-            definition:
-              "Ad views where the paid price exceeded the bid; still included in spending.",
-          },
+      <OverviewMetrics
+        headline={[
+          { label: "Spend · scaled units", value: fmt(t.cost), definition: "Total recorded spending in scaled dataset units." },
+          { label: "Impressions", value: fmt(t.impressions), definition: "Number of times ads were displayed." },
+          { label: "Clicks", value: fmt(t.clicks), definition: "Distinct eligible click records on their click date, including repeat and unmatched clicks." },
+          { label: "Event CTR", value: percent(ratio(t.clicks, t.impressions, 100)), definition: ctrDefinition },
+          { label: "Conversions", value: fmt(t.conversions), definition: "Distinct eligible conversion events on their recorded date, including unmatched events. These can represent actions other than purchases." },
+          { label: "CPA", value: acquisition.text, definition: cpaRule, note: acquisition.note },
         ]}
       />
-      <Suspense fallback={<InsightsPanel state={{ status: "loading", items: [] }} />}>
-        <InsightsSection selection={f} />
-      </Suspense>
-      <PerformanceInsights rows={chartRows} />
+      <div className="overview-analysis">
+        <PerformanceInsights key={`${f.campaign}-${f.from}-${f.to}`} rows={chartRows} selection={f} />
+        <aside className="overview-review" aria-label="Findings and data quality">
+          {t.priceFlags !== null && t.priceFlags > 0 && <section className="panel attention-panel">
+            <h2>{fmt(t.priceFlags)} impressions paid above bid</h2>
+            <p>Included in recorded spend.</p>
+            <Link className="workspace-link" href={href("/auction", f) + "#price-quality"}>View price quality</Link>
+          </section>}
+          <ReplayHealthSummary selection={f} />
+          <Suspense fallback={<p className="workspace-status" role="status">Loading anomalies…</p>}>
+            <InsightsSection selection={f} />
+          </Suspense>
+        </aside>
+      </div>
+      {campaigns.length > 1 && <CampaignComparison selection={f} campaigns={campaigns.map(id => {
+        const total = summarize(rows, [id], f.from, f.to);
+        const acquisition = cpaDisplay(total.cost, total.conversions);
+        return { id, spend: total.cost, impressions: total.impressions, ctr: comparisonCtr(total.clicks, total.impressions),
+          conversions: total.conversions, cpa: acquisition.value, cpaNote: acquisition.note };
+      })} />}
+      {selectedDays.length === 1 && <section id="hourly" aria-label="Selected day breakdown">
+        <Suspense fallback={<p role="status">Loading hourly activity…</p>}>
+          <HourlyActivity selection={f} rows={rows} campaigns={campaigns} />
+        </Suspense>
+      </section>}
+      <details className="panel supporting-analysis">
+        <summary>Performance evidence</summary>
       {campaigns.length > 1 && (
         <ResultsTable
           title="Campaign comparison"
+          firstHeader="Campaign"
           rows={rows}
           groups={campaigns.map((id) => ({
-            label: id,
+            label: campaignLabel(id),
             campaigns: [id],
             from: f.from,
             to: f.to,
@@ -167,6 +167,7 @@ async function Performance({
       {selectedDays.length > 1 && (
         <ResultsTable
           title="Daily results"
+          firstHeader="Date"
           rows={rows}
           groups={selectedDays.map((day) => ({
             label: day,
@@ -176,22 +177,12 @@ async function Performance({
           }))}
         />
       )}
-      <div className="mt-6">
-        <HourlyChart
-          key={`${f.campaign}-${f.from}-${f.to}`}
-          data={hourlyData}
-        />
-      </div>
-      <details className="panel mt-6 text-sm text-slate-600">
-        <summary className="cursor-pointer font-semibold">
-          About this data
-        </summary>
-        <p className="mt-3">
-          Historical records, June 6–12, 2013. Events use their recorded date.
-          Repeat clicks and conversion events are included. Exact duplicate
-          records count once. Cost is already scaled; prices above bid remain
-          included and flagged. Missing records are not assumed to be zero.
-        </p>
+      {selectedDays.length > 1 && <div className="mt-6">
+        <Suspense fallback={<p className="workspace-status" role="status">Loading hourly activity…</p>}>
+          <HourlyActivity selection={f} rows={rows} campaigns={campaigns} />
+        </Suspense>
+      </div>}
+      <LinkedCtr selection={f} />
       </details>
     </>
   );
@@ -202,8 +193,8 @@ export default function Home({
   searchParams: Promise<Params>;
 }) {
   return (
-    <main className="dashboard">
-      <Suspense fallback={<p role="status">Loading campaign performance…</p>}>
+    <main className="dashboard overview">
+      <Suspense fallback={<p className="workspace-status" role="status">Loading campaign performance…</p>}>
         <Performance searchParams={searchParams} />
       </Suspense>
     </main>

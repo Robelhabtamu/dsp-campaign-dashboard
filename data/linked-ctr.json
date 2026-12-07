@@ -1,0 +1,414 @@
+{
+  "from": "2013-06-06",
+  "to": "2013-06-12",
+  "generated_at": "2026-12-02T17:04:44.175394+00:00",
+  "attribution": {
+    "clicked_bid_linkage": {
+      "distinct_clicked_bid_keys": 8838,
+      "unmatched_bid_keys": 87,
+      "ambiguous_impression_records": 70,
+      "singleton_clicked_before_impression": 643
+    },
+    "clk": {
+      "eligible_events": 9978,
+      "unmatched": 104,
+      "ambiguous_date": 0,
+      "same_day": 9836,
+      "different_day": 38
+    },
+    "conv": {
+      "eligible_events": 418,
+      "unmatched": 13,
+      "ambiguous_date": 0,
+      "same_day": 405,
+      "different_day": 0
+    }
+  },
+  "rows": [
+    {
+      "advertiser_id": "1458",
+      "date": "2013-06-06",
+      "impressions": 448164,
+      "excluded_bid": 1652,
+      "excluded_followup": 0,
+      "excluded_user": 0,
+      "excluded_repeat": 46991,
+      "trials": 399521,
+      "clicked": 283
+    },
+    {
+      "advertiser_id": "3358",
+      "date": "2013-06-06",
+      "impressions": 189372,
+      "excluded_bid": 2679,
+      "excluded_followup": 0,
+      "excluded_user": 0,
+      "excluded_repeat": 21581,
+      "trials": 165112,
+      "clicked": 95
+    },
+    {
+      "advertiser_id": "3386",
+      "date": "2013-06-06",
+      "impressions": 435900,
+      "excluded_bid": 3421,
+      "excluded_followup": 0,
+      "excluded_user": 0,
+      "excluded_repeat": 49746,
+      "trials": 382733,
+      "clicked": 236
+    },
+    {
+      "advertiser_id": "3427",
+      "date": "2013-06-06",
+      "impressions": 393516,
+      "excluded_bid": 3792,
+      "excluded_followup": 0,
+      "excluded_user": 0,
+      "excluded_repeat": 42987,
+      "trials": 346737,
+      "clicked": 239
+    },
+    {
+      "advertiser_id": "3476",
+      "date": "2013-06-06",
+      "impressions": 354398,
+      "excluded_bid": 733,
+      "excluded_followup": 0,
+      "excluded_user": 0,
+      "excluded_repeat": 47301,
+      "trials": 306364,
+      "clicked": 151
+    },
+    {
+      "advertiser_id": "1458",
+      "date": "2013-06-07",
+      "impressions": 478109,
+      "excluded_bid": 1874,
+      "excluded_followup": 0,
+      "excluded_user": 0,
+      "excluded_repeat": 64519,
+      "trials": 411716,
+      "clicked": 265
+    },
+    {
+      "advertiser_id": "3358",
+      "date": "2013-06-07",
+      "impressions": 190502,
+      "excluded_bid": 2911,
+      "excluded_followup": 0,
+      "excluded_user": 0,
+      "excluded_repeat": 28580,
+      "trials": 159011,
+      "clicked": 95
+    },
+    {
+      "advertiser_id": "3386",
+      "date": "2013-06-07",
+      "impressions": 444189,
+      "excluded_bid": 3358,
+      "excluded_followup": 0,
+      "excluded_user": 0,
+      "excluded_repeat": 59438,
+      "trials": 381393,
+      "clicked": 242
+    },
+    {
+      "advertiser_id": "3427",
+      "date": "2013-06-07",
+      "impressions": 323320,
+      "excluded_bid": 2494,
+      "excluded_followup": 0,
+      "excluded_user": 0,
+      "excluded_repeat": 43013,
+      "trials": 277813,
+      "clicked": 166
+    },
+    {
+      "advertiser_id": "3476",
+      "date": "2013-06-07",
+      "impressions": 369831,
+      "excluded_bid": 769,
+      "excluded_followup": 0,
+      "excluded_user": 0,
+      "excluded_repeat": 66859,
+      "trials": 302203,
+      "clicked": 118
+    },
+    {
+      "advertiser_id": "1458",
+      "date": "2013-06-08",
+      "impressions": 413803,
+      "excluded_bid": 1649,
+      "excluded_followup": 0,
+      "excluded_user": 0,
+      "excluded_repeat": 58634,
+      "trials": 353520,
+      "clicked": 271
+    },
+    {
+      "advertiser_id": "3358",
+      "date": "2013-06-08",
+      "impressions": 175916,
+      "excluded_bid": 2315,
+      "excluded_followup": 0,
+      "excluded_user": 0,
+      "excluded_repeat": 29160,
+      "trials": 144441,
+      "clicked": 85
+    },
+    {
+      "advertiser_id": "3386",
+      "date": "2013-06-08",
+      "impressions": 381360,
+      "excluded_bid": 2941,
+      "excluded_followup": 0,
+      "excluded_user": 0,
+      "excluded_repeat": 50150,
+      "trials": 328269,
+      "clicked": 218
+    },
+    {
+      "advertiser_id": "3427",
+      "date": "2013-06-08",
+      "impressions": 351794,
+      "excluded_bid": 3257,
+      "excluded_followup": 0,
+      "excluded_user": 0,
+      "excluded_repeat": 46554,
+      "trials": 301983,
+      "clicked": 239
+    },
+    {
+      "advertiser_id": "3476",
+      "date": "2013-06-08",
+      "impressions": 311953,
+      "excluded_bid": 605,
+      "excluded_followup": 0,
+      "excluded_user": 0,
+      "excluded_repeat": 63758,
+      "trials": 247590,
+      "clicked": 141
+    },
+    {
+      "advertiser_id": "1458",
+      "date": "2013-06-09",
+      "impressions": 423726,
+      "excluded_bid": 1536,
+      "excluded_followup": 0,
+      "excluded_user": 0,
+      "excluded_repeat": 64197,
+      "trials": 357993,
+      "clicked": 290
+    },
+    {
+      "advertiser_id": "3358",
+      "date": "2013-06-09",
+      "impressions": 149618,
+      "excluded_bid": 2394,
+      "excluded_followup": 0,
+      "excluded_user": 0,
+      "excluded_repeat": 31298,
+      "trials": 115926,
+      "clicked": 69
+    },
+    {
+      "advertiser_id": "3386",
+      "date": "2013-06-09",
+      "impressions": 395406,
+      "excluded_bid": 3539,
+      "excluded_followup": 0,
+      "excluded_user": 0,
+      "excluded_repeat": 58855,
+      "trials": 333012,
+      "clicked": 209
+    },
+    {
+      "advertiser_id": "3427",
+      "date": "2013-06-09",
+      "impressions": 383389,
+      "excluded_bid": 3687,
+      "excluded_followup": 0,
+      "excluded_user": 0,
+      "excluded_repeat": 56795,
+      "trials": 322907,
+      "clicked": 245
+    },
+    {
+      "advertiser_id": "3476",
+      "date": "2013-06-09",
+      "impressions": 299385,
+      "excluded_bid": 517,
+      "excluded_followup": 0,
+      "excluded_user": 0,
+      "excluded_repeat": 68779,
+      "trials": 230089,
+      "clicked": 124
+    },
+    {
+      "advertiser_id": "1458",
+      "date": "2013-06-10",
+      "impressions": 434240,
+      "excluded_bid": 1607,
+      "excluded_followup": 0,
+      "excluded_user": 0,
+      "excluded_repeat": 74537,
+      "trials": 358096,
+      "clicked": 304
+    },
+    {
+      "advertiser_id": "3358",
+      "date": "2013-06-10",
+      "impressions": 463542,
+      "excluded_bid": 9267,
+      "excluded_followup": 0,
+      "excluded_user": 0,
+      "excluded_repeat": 106982,
+      "trials": 347293,
+      "clicked": 346
+    },
+    {
+      "advertiser_id": "3386",
+      "date": "2013-06-10",
+      "impressions": 385766,
+      "excluded_bid": 3186,
+      "excluded_followup": 0,
+      "excluded_user": 0,
+      "excluded_repeat": 62443,
+      "trials": 320137,
+      "clicked": 226
+    },
+    {
+      "advertiser_id": "3427",
+      "date": "2013-06-10",
+      "impressions": 371824,
+      "excluded_bid": 3290,
+      "excluded_followup": 0,
+      "excluded_user": 0,
+      "excluded_repeat": 58571,
+      "trials": 309963,
+      "clicked": 221
+    },
+    {
+      "advertiser_id": "3476",
+      "date": "2013-06-10",
+      "impressions": 264998,
+      "excluded_bid": 407,
+      "excluded_followup": 0,
+      "excluded_user": 0,
+      "excluded_repeat": 63770,
+      "trials": 200821,
+      "clicked": 103
+    },
+    {
+      "advertiser_id": "1458",
+      "date": "2013-06-11",
+      "impressions": 437520,
+      "excluded_bid": 1687,
+      "excluded_followup": 0,
+      "excluded_user": 0,
+      "excluded_repeat": 81608,
+      "trials": 354225,
+      "clicked": 321
+    },
+    {
+      "advertiser_id": "3358",
+      "date": "2013-06-11",
+      "impressions": 237844,
+      "excluded_bid": 3521,
+      "excluded_followup": 0,
+      "excluded_user": 0,
+      "excluded_repeat": 53692,
+      "trials": 180631,
+      "clicked": 147
+    },
+    {
+      "advertiser_id": "3386",
+      "date": "2013-06-11",
+      "impressions": 412275,
+      "excluded_bid": 3516,
+      "excluded_followup": 0,
+      "excluded_user": 0,
+      "excluded_repeat": 72130,
+      "trials": 336629,
+      "clicked": 267
+    },
+    {
+      "advertiser_id": "3427",
+      "date": "2013-06-11",
+      "impressions": 379524,
+      "excluded_bid": 3257,
+      "excluded_followup": 0,
+      "excluded_user": 0,
+      "excluded_repeat": 68060,
+      "trials": 308207,
+      "clicked": 204
+    },
+    {
+      "advertiser_id": "3476",
+      "date": "2013-06-11",
+      "impressions": 278559,
+      "excluded_bid": 522,
+      "excluded_followup": 0,
+      "excluded_user": 0,
+      "excluded_repeat": 77161,
+      "trials": 200876,
+      "clicked": 129
+    },
+    {
+      "advertiser_id": "1458",
+      "date": "2013-06-12",
+      "impressions": 447493,
+      "excluded_bid": 1637,
+      "excluded_followup": 445856,
+      "excluded_user": 0,
+      "excluded_repeat": 0,
+      "trials": 0,
+      "clicked": 0
+    },
+    {
+      "advertiser_id": "3358",
+      "date": "2013-06-12",
+      "impressions": 335310,
+      "excluded_bid": 5862,
+      "excluded_followup": 329448,
+      "excluded_user": 0,
+      "excluded_repeat": 0,
+      "trials": 0,
+      "clicked": 0
+    },
+    {
+      "advertiser_id": "3386",
+      "date": "2013-06-12",
+      "impressions": 392901,
+      "excluded_bid": 3400,
+      "excluded_followup": 389501,
+      "excluded_user": 0,
+      "excluded_repeat": 0,
+      "trials": 0,
+      "clicked": 0
+    },
+    {
+      "advertiser_id": "3427",
+      "date": "2013-06-12",
+      "impressions": 390398,
+      "excluded_bid": 4234,
+      "excluded_followup": 386164,
+      "excluded_user": 0,
+      "excluded_repeat": 0,
+      "trials": 0,
+      "clicked": 0
+    },
+    {
+      "advertiser_id": "3476",
+      "date": "2013-06-12",
+      "impressions": 91236,
+      "excluded_bid": 258,
+      "excluded_followup": 90978,
+      "excluded_user": 0,
+      "excluded_repeat": 0,
+      "trials": 0,
+      "clicked": 0
+    }
+  ]
+}

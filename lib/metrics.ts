@@ -17,6 +17,45 @@ export type Row = {
   priceFlags: number;
 };
 export const ids = Object.keys(campaignBudgets);
+const campaignNames: Record<string, string> = {
+  "1458": "Campaign A · 1458 · Chinese vertical e-commerce",
+  "3358": "Campaign B · 3358 · Software",
+  "3386": "Campaign C · 3386 · International e-commerce",
+  "3427": "Campaign D · 3427 · Oil",
+  "3476": "Campaign E · 3476 · Tires",
+};
+export const campaignLabel = (id: string) =>
+  campaignNames[id] ?? `Campaign ${id}`;
+export const ctrDefinition = "Distinct click records per 100 distinct ad-view records, counted on their recorded dates. Repeat clicks count, even when the impression occurred on an earlier date.";
+export const ctrComparisonMinimum = 10_000;
+export const cpaMinimum = 10;
+export const ctrComparisonRule = "Comparisons require 10,000 impressions per group to limit swings from a few clicks.";
+export const cpaRule = "CPA requires at least 10 conversions because one event can sharply change the result. It also requires complete costs.";
+
+export function percent(value: number | null, digits = 3) {
+  return value === null ? "Unavailable" : `${value.toFixed(digits)}%`;
+}
+
+export function comparisonCtr(clicks: number | null, impressions: number | null) {
+  return (impressions ?? 0) >= ctrComparisonMinimum ? ratio(clicks, impressions, 100) : null;
+}
+
+export function cpa(cost: number | null, conversions: number | null) {
+  return (conversions ?? 0) >= cpaMinimum ? ratio(cost, conversions) : null;
+}
+
+export const cpaUnit = "Scaled units / conversion";
+
+export function cpaDisplay(cost: number | null, conversions: number | null) {
+  const value = cpa(cost, conversions);
+  const note = cost === null ? "Incomplete cost data"
+    : conversions === null ? "Conversion count unavailable"
+    : conversions === 0 ? "No conversions"
+    : conversions < cpaMinimum ? `Insufficient conversions (${fmt(conversions)})`
+    : cpaUnit;
+  return { value, text: value === null ? "—" : fmt(value, 1), note };
+}
+
 export function days(from: string, to: string): string[] {
   const result: string[] = [];
   for (
@@ -95,7 +134,7 @@ export function ratio(a: number | null, b: number | null, scale = 1) {
 export function fmt(value: number | null, digits = 0) {
   return value === null
     ? "Unavailable"
-    : value.toLocaleString("en-US", { maximumFractionDigits: digits });
+    : value.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 export function pacing(
   rows: Row[],

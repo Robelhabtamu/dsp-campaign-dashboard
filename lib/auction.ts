@@ -46,3 +46,42 @@ export function auctionMetrics(
   return { complete, impressions, unusablePrices, usablePrices, priceFlags,
     aboveBidPercent: ratio(priceFlags, impressions, 100), avgPaid, cost, costComplete };
 }
+export type ReplayAuctionRow = {
+  advertiser: string;
+  exchange: string;
+  bid_requests: number;
+  matched_wins: number;
+  observed_wins: number;
+  avg_bid: number | null;
+  avg_paid: number | null;
+  bid_price_rows: number;
+  paid_price_rows: number;
+};
+
+export function replayAuctionMetrics(rows: ReplayAuctionRow[]) {
+  const groups = new Map<string, ReplayAuctionRow[]>();
+  for (const row of rows) {
+    const key = `${row.advertiser}/${row.exchange}`;
+    const group = groups.get(key);
+    if (group) group.push(row);
+    else groups.set(key, [row]);
+  }
+  return [...groups.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([, group]) => {
+    const bidRequests = group.reduce((sum, row) => sum + row.bid_requests, 0);
+    const matches = group.reduce((sum, row) => sum + row.matched_wins, 0);
+    const weighted = (price: "avg_bid" | "avg_paid", count: "bid_price_rows" | "paid_price_rows") =>
+      group.every(row => Number.isSafeInteger(row[count]) && row[count] >= 0 && (row[count] === 0 || (row[price] !== null && Number.isFinite(row[price]) && row[price] >= 0)))
+        ? ratio(group.reduce((sum, row) => row[count] ? sum + row[price]! * row[count] : sum, 0),
+          group.reduce((sum, row) => sum + row[count], 0))
+        : null;
+    return {
+      campaign: group[0].advertiser,
+      exchange: group[0].exchange,
+      bidRequests,
+      winRate: group.every(row => count(row.bid_requests) && count(row.matched_wins) &&
+        row.matched_wins <= row.bid_requests && row.matched_wins === row.observed_wins) ? ratio(matches, bidRequests, 100) : null,
+      averageBid: weighted("avg_bid", "bid_price_rows"),
+      averagePaid: weighted("avg_paid", "paid_price_rows"),
+    };
+  });
+}

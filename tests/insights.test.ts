@@ -6,6 +6,7 @@ import vm from "node:vm";
 import ts from "typescript";
 import React, { type ComponentType } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import * as metrics from "../lib/metrics.ts";
 import * as insights from "../lib/insights.ts";
 
 function fixture() {
@@ -44,7 +45,7 @@ const compiled = ts.transpileModule(readFileSync(new URL("../components/Insights
 }).outputText;
 const mod = { exports: {} };
 const require = createRequire(import.meta.url);
-vm.runInNewContext(compiled, { exports: mod.exports, module: mod, require: (id: string) => id === "../lib/insights" ? insights : require(id) });
+vm.runInNewContext(compiled, { exports: mod.exports, module: mod, require: (id: string) => id === "../lib/insights" ? insights : id === "../lib/metrics" ? metrics : require(id) });
 const Panel = (mod.exports as { default: ComponentType<{ state: insights.InsightsState }> }).default;
 const render = (state: insights.InsightsState) => renderToStaticMarkup(React.createElement(Panel, { state }));
 
@@ -60,7 +61,7 @@ test("UI renders loading, unavailable and empty states without approved cards", 
 test("approved UI labels fixtures, numeric values, comparison windows and safely escapes SQL", async () => {
   const value = fixture(); value.provenance[0].sql = "<script>alert('x')</script>";
   const html = render(await insights.loadInsights(async () => [value]));
-  for (const text of ["1.2%", "10,000", "2013-06-07", "SYNTHETIC TEST FIXTURE", "Bound parameters", "Advertisers: 1458"]) assert.ok(html.includes(text), text);
+  for (const text of ["1.200%", "10,000", "2013-06-07", "SYNTHETIC TEST FIXTURE", "Bound parameters", "Advertisers: 1458"]) assert.ok(html.includes(text), text);
   assert.ok(html.includes("&lt;script&gt;") && !html.includes("<script>"));
   assert.ok(!html.includes("PRIVATE"));
 });

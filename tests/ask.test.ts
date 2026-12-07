@@ -7,9 +7,12 @@ import ts from "typescript";
 import React, { type ComponentType } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { handleAsk, type AskIntegration } from "../lib/ask-api.ts";
+import * as presentation from "../lib/ask-presentation.ts";
 import * as contract from "../lib/ask-contract.ts";
+import { handlePublicAsk } from "../lib/ask-public.ts";
 import { changesFilters } from "../lib/changes.ts";
-import { href } from "../lib/metrics.ts";
+import * as metrics from "../lib/metrics.ts";
+const { href } = metrics;
 
 const input = { question: "How many clicks?", campaign: "1458", from: "2013-06-06", to: "2013-06-07" };
 const approved = () => ({ status: "approved", answer: { text: "sum_clicks = 12" }, executed_sql: ["SELECT pg_catalog.sum(clicks) FROM approved_mart"],
@@ -149,7 +152,7 @@ const require = createRequire(import.meta.url);
 const source = readFileSync(new URL("../components/AskPanel.tsx", import.meta.url), "utf8");
 const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText;
 const exports: Record<string, ComponentType<never>> = {};
-vm.runInNewContext(compiled, { exports, require: (name: string) => name === "@/lib/ask-contract" ? contract : require(name) });
+vm.runInNewContext(compiled, { exports, require: (name: string) => name === "@/lib/ask-contract" ? contract : name === "@/lib/ask-presentation" ? presentation : name === "@/lib/metrics" ? metrics : require(name) });
 const AskResult = exports.AskResult as unknown as ComponentType<{ result: contract.AskResponse }>;
 const AskPanel = exports.default as unknown as ComponentType<{ selection: ReturnType<typeof changesFilters>; enabled: boolean }>;
 
@@ -170,15 +173,15 @@ test("UI renders status-only withholding and disabled question submission", () =
   assert.ok(html.includes("withheld") && !html.includes("Approved answer"));
   const panel = renderToStaticMarkup(React.createElement(AskPanel, { selection: changesFilters({}), enabled: false }));
   assert.ok(panel.includes("textarea") && panel.includes("disabled=\"\""));
-  assert.ok(panel.includes("submitting it is disabled") && !panel.includes("sum_clicks"));
+  assert.ok(panel.includes("Question service not configured") && !panel.includes("sum_clicks"));
 });
 
 test("synthetic panel offers three free clickable questions and explains exhausted AI allowance", () => {
   const Component = exports.default as unknown as ComponentType<{ selection: ReturnType<typeof changesFilters>; enabled: boolean; demo: { aiAvailable: boolean } }>;
   const html = renderToStaticMarkup(React.createElement(Component, { selection: changesFilters({}), enabled: true, demo: { aiAvailable: false } }));
   for (const question of ["How many click events are in the selected scope?", "How many impression events are in the selected scope?", "What is the recorded cost in scaled units for the selected scope?"]) assert.ok(html.includes(question));
-  assert.match(html, /no available approved run budget/);
-  assert.match(html, /not a general AI chat/);
+  assert.match(html, /No approved Gemini\/Cohere runs remain/);
+  assert.match(html, /Scripted mode supports totals for the selected scope/);
 });
 
 test("Ask navigation filters preserve campaign and inclusive dates", () => {
@@ -201,7 +204,7 @@ test("missing provenance is unknown and out-of-bounds metadata is not rendered",
   const projected = contract.projectAgentResponse({ ...approved(), provider_used: "PRIVATE", steps: 99, sql_calls: -1, answer_attempts: "2" });
   assert.deepEqual(projected.provenance, { generator: null, steps: null, sqlCalls: null, answerAttempts: null });
   const html = renderToStaticMarkup(React.createElement(AskResult, { result: projected }));
-  assert.ok(html.includes("Not reported"));
+  assert.ok(!html.includes("Agent steps") && !html.includes("Answer attempts"));
   assert.ok(!html.includes("PRIVATE"));
 });
 
@@ -225,13 +228,13 @@ test("each terminal state is explicit and only approved status shows answer text
   }
 });
 
-test("actual API route stays disabled without authentication or Python adapters", async () => {
+test("actual API route stays unavailable without configured Python service", async () => {
   const routeSource = readFileSync(new URL("../app/api/ask/route.ts", import.meta.url), "utf8");
   const code = ts.transpileModule(routeSource, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
   const routeExports: { POST?: (request: Request) => Promise<Response> } = {};
-  vm.runInNewContext(code, { exports: routeExports, require: (name: string) => {
+  vm.runInNewContext(code, { process: { env: {} }, exports: routeExports, require: (name: string) => {
     if (name === "server-only") return {};
-    if (name === "@/lib/ask-api") return { handleAsk };
+    if (name === "@/lib/ask-public") return { handlePublicAsk, publicConfig: () => null };
     if (name === "@/lib/ask-demo") return { handleDemoAsk: () => { throw new Error("Demo must remain disabled in this test"); } };
     if (name === "@/lib/ask-demo-runtime") return { localDemoConfig: () => null };
     throw new Error("Unexpected dependency in disabled route");
@@ -242,5 +245,73 @@ test("actual API route stays disabled without authentication or Python adapters"
   const body = await response.json();
   assert.equal(body.answer, null);
   assert.deepEqual(body.evidence, []);
-  assert.match(body.message, /secure sign-in/);
+  assert.match(body.message, /disabled/);
+});
+
+
+test("approved answer leads with formatted values and keeps SQL collapsed", () => {
+  const raw = { ...approved(), model: "gemini-fixture", judge_model: "cohere-fixture",
+    generated_at: "2026-12-01T20:50:00+00:00" };
+  raw.answer.text = "sum_clicks = 2610 (evidence 1, row 1)";
+  const result = contract.readAskResponse(contract.projectAgentResponse(raw));
+  const html = renderToStaticMarkup(React.createElement(AskResult, { result }));
+  assert.ok(html.includes("gemini-fixture") && html.includes("cohere-fixture") && html.includes("<time"));
+  assert.ok(html.includes("Total clicks") && html.includes("2,610"));
+  assert.ok(!html.includes("sum_clicks = 2610 (evidence"));
+  assert.ok(html.indexOf("Approved answer") < html.indexOf("SQL and evidence"));
+  assert.ok(!html.includes("<details open"));
+});
+
+test("row-limit warning remains visible beside the approved answer", () => {
+  const raw = approved();
+  const result = contract.projectAgentResponse({ ...raw, evidence: [{ ...raw.evidence[0], limit_reached: true }] });
+  const html = renderToStaticMarkup(React.createElement(AskResult, { result }));
+  assert.ok(html.indexOf("Results may be incomplete") < html.indexOf("SQL and evidence"));
+});
+
+test("ambiguous advertiser shows a safe clarification instead of generic refusal", () => {
+  const result = contract.projectAgentResponse({ status: "unanswerable", answer: null, evidence: [], executed_sql: [], error: { code: "advertiser_required", message: "PRIVATE PROVIDER PROSE" } });
+  assert.equal(result.status, "unanswerable");
+  assert.equal(result.errorCode, "advertiser_required");
+  assert.equal(contract.readAskResponse(result).message, result.message);
+  const html = renderToStaticMarkup(React.createElement(AskResult, { result }));
+  assert.ok(html.includes("Which advertiser?") && html.includes("all advertisers"));
+  assert.ok(!html.includes("PRIVATE"));
+});
+
+test("calculated comparison answer is shown only after approved status", () => {
+  const raw = { ...approved(), answer: { text: "All advertisers: impressions decreased by 15,399 (0.85%)." } };
+  const html = renderToStaticMarkup(React.createElement(AskResult, { result: contract.projectAgentResponse(raw) }));
+  assert.ok(html.includes("decreased by 15,399 (0.85%)"));
+  const withheld = renderToStaticMarkup(React.createElement(AskResult, { result: contract.projectAgentResponse({ ...raw, status: "withheld" }) }));
+  assert.ok(!withheld.includes("15,399"));
+});
+
+test("provider failures, refusals and withheld reasons survive the public wire without raw messages", () => {
+  for (const [status, code, text] of [
+    ["error", "provider_unavailable", "answer provider is unavailable"],
+    ["error", "judge_unavailable", "validation provider is unavailable"],
+    ["withheld", "not_approved", "checks did not both pass"],
+    ["unanswerable", "unsupported_data", "does not support this question"],
+  ]) {
+    const backend = { ...approved(), status, error: { code, message: "PRIVATE REMOTE REASON" } };
+    const result = contract.readAskResponse(contract.projectAgentResponse(backend));
+    assert.equal(result.errorCode, code);
+    assert.equal(result.answer, null);
+    assert.equal(result.evidence.length, 1);
+    const html = renderToStaticMarkup(React.createElement(AskResult, { result }));
+    assert.ok(html.includes(text));
+    assert.ok(!html.includes("PRIVATE"));
+  }
+});
+
+test("scripted results suppress simulated generator, judge and time", () => {
+  const raw = { ...approved(), demo_mode: "synthetic_scripted", provider_used: "gemini",
+    model: "scripted-generator", judge_model: "scripted-judge", generated_at: "2026-12-02T09:00:00Z" };
+  const result = contract.readAskResponse(contract.projectAgentResponse(raw));
+  assert.equal(result.provenance.model, undefined);
+  assert.equal(result.provenance.judge, undefined);
+  assert.equal(result.provenance.generatedAt, undefined);
+  const html = renderToStaticMarkup(React.createElement(AskResult, { result }));
+  assert.ok(html.includes("Scripted result") && !html.includes("Approved answer"));
 });

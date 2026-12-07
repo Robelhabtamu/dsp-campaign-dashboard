@@ -7,15 +7,11 @@ export default function Error({
 }) {
   return (
     <main className="dashboard">
-      <section className="panel" role="alert">
+      <section className="panel workspace-alert" role="alert">
         <h1 className="text-2xl font-bold">
-          Campaign data could not be loaded
+          Campaign data unavailable
         </h1>
-        <p className="my-4 text-slate-600">
-          The data service may be unavailable. Try again to reload this
-          selection.
-        </p>
-        <button className="action" onClick={retry}>
+        <button className="action mt-3" onClick={retry}>
           Try again
         </button>
       </section>

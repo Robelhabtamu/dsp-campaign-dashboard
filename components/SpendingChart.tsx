@@ -1,4 +1,5 @@
 "use client";
+import { fmt } from "@/lib/metrics";
 import {
   ResponsiveContainer,
   LineChart,
@@ -17,11 +18,10 @@ export default function SpendingChart({
   return (
     <section className="panel mt-6">
       <h2 className="text-xl font-semibold">
-        Cumulative spending from campaign start
+        Cumulative spend
       </h2>
       <p className="mt-2 text-sm text-slate-500">
-        Scaled dataset units · through selected end date. Gaps mean actual cost
-        is unavailable.
+        Scaled units · cumulative from June 6 · gaps indicate missing cost
       </p>
       <div className="mt-5 h-80">
         <ResponsiveContainer width="100%" height="100%">
@@ -36,9 +36,7 @@ export default function SpendingChart({
             />
             <Tooltip
               formatter={(v, name) => [
-                Number(v).toLocaleString("en-US", {
-                  maximumFractionDigits: 3,
-                }) + " scaled units",
+                `${fmt(Number(v))} scaled units`,
                 name,
               ]}
             />
@@ -46,14 +44,16 @@ export default function SpendingChart({
             <Line
               dataKey="actual"
               name="Actual cumulative cost"
-              stroke="#2563eb"
+              stroke="var(--accent)"
+              isAnimationActive={false}
               strokeWidth={2}
               connectNulls={false}
             />
             <Line
               dataKey="planned"
-              name="DEMO even spending plan"
-              stroke="#d97706"
+              name="Simulated plan"
+              stroke="var(--warning)"
+              isAnimationActive={false}
               strokeDasharray="5 5"
               dot={{ r: 3 }}
             />

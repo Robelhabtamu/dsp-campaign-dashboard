@@ -1,70 +1,41 @@
-import Link from "next/link";
-import { href, ids, type Filters as Selection } from "@/lib/metrics";
+import { campaignLabel, ids, type Filters as Selection } from "@/lib/metrics";
 export default function Filters({
   value,
   dates,
   route,
   campaignIds = ids,
+  compact = false,
+  showCampaign = true,
+  extra,
 }: {
   value: Selection;
   dates: string[];
-  route: "/" | "/pacing" | "/auction" | "/changes" | "/ask";
+  route: "/" | "/pacing" | "/auction" | "/changes" | "/ask" | "/data-health";
   campaignIds?: string[];
+  compact?: boolean;
+  showCampaign?: boolean;
+  extra?: import("react").ReactNode;
 }) {
   return (
     <>
-      <nav
-        aria-label="Dashboard navigation"
-        className="my-5 flex flex-wrap gap-5 text-blue-700"
-      >
-        <Link
-          aria-current={route === "/" ? "page" : undefined}
-          href={href("/", value)}
-        >
-          Performance
-        </Link>
-        <Link
-          aria-current={route === "/pacing" ? "page" : undefined}
-          href={href("/pacing", value)}
-        >
-          Budget &amp; pacing
-        </Link>
-        <Link
-          aria-current={route === "/auction" ? "page" : undefined}
-          href={href("/auction", value)}
-        >
-          Auction Analysis
-        </Link>
-        <Link
-          aria-current={route === "/changes" ? "page" : undefined}
-          href={href("/changes", value)}
-        >
-          What Changed
-        </Link>
-        <Link
-          aria-current={route === "/ask" ? "page" : undefined}
-          href={href("/ask", value)}
-        >
-          Ask the Data
-        </Link>
-      </nav>
       <form
         key={`${value.campaign}-${value.from}-${value.to}`}
         action={route}
         method="get"
-        className="panel mb-6 grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-5"
+        className={compact ? (showCampaign ? "workspace-filters" : "workspace-filters workspace-date-filters") : "panel mb-6 grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-5"}
+        aria-label="Campaign and date filters"
       >
-        <label>
+        {showCampaign ? <label>
           Campaign
-          <select name="campaign" defaultValue={value.campaign}>
+          <select aria-label="Campaign" name="campaign" defaultValue={value.campaign}>
             <option value="all">All campaigns</option>
             {campaignIds.map((id) => (
               <option key={id} value={id}>
-                Advertiser {id}
+                {campaignLabel(id)}
               </option>
             ))}
           </select>
-        </label>
+        </label> : <input type="hidden" name="campaign" value={value.campaign} />}
         <label>
           From date
           <input
@@ -87,11 +58,12 @@ export default function Filters({
             defaultValue={value.to}
           />
         </label>
+        {extra}
         <button className="action" type="submit">
           Apply filters
         </button>
         <a
-          className="rounded-lg border border-slate-300 px-4 py-3 text-center text-blue-700"
+          className={compact ? "workspace-reset" : "rounded-lg border border-slate-300 px-4 py-3 text-center text-blue-700"}
           href={route}
         >
           Reset filters

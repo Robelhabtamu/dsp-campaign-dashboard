@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  cpaDisplay,
   days,
   filters,
   href,
@@ -10,6 +11,12 @@ import {
   summarize,
   type Row,
 } from "../lib/metrics.ts";
+test("CPA uses the same threshold and gives distinct reasons", () => {
+  assert.deepEqual(cpaDisplay(50, 0), { value: null, text: "—", note: "No conversions" });
+  assert.deepEqual(cpaDisplay(50, 9), { value: null, text: "—", note: "Insufficient conversions (9)" });
+  assert.deepEqual(cpaDisplay(null, 10), { value: null, text: "—", note: "Incomplete cost data" });
+  assert.deepEqual(cpaDisplay(55, 10), { value: 5.5, text: "5.5", note: "Scaled units / conversion" });
+});
 const dates = days("2013-06-06", "2013-06-12");
 const rows: Row[] = dates.flatMap((date, i) =>
   ids.map((advertiser_id) => ({

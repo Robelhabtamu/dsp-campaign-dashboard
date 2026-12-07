@@ -1,8 +1,8 @@
 // Read-only integration check. Run against `npm run start -- --port 3100`.
 import assert from "node:assert/strict";
 import postgres from "postgres";
-import { days, fmt, ids, pacing, ratio, summarize } from "../lib/metrics.ts";
-process.loadEnvFile(".env.local");
+import { days, fmt, ids, pacing, percent, ratio, summarize } from "../lib/metrics.ts";
+if (!process.env.DATABASE_URL) process.loadEnvFile(".env.local");
 const sql = postgres(process.env.DATABASE_URL, { ssl: "require", max: 1 });
 const base = process.env.TEST_BASE_URL ?? "http://127.0.0.1:3100";
 const text = (html) =>
@@ -62,7 +62,7 @@ try {
       page("/pacing", f),
     ]);
     const metrics = cards(performance);
-    assert.equal(metrics.length, 8);
+    assert.equal(metrics.length, 9);
     const cardValues = Object.fromEntries(
       metrics.map(([label, value]) => [label, value]),
     );
@@ -71,15 +71,13 @@ try {
     assert.equal(cardValues["Ad views"], fmt(expected.impressions));
     assert.equal(cardValues["Clicks"], fmt(expected.clicks));
     assert.equal(
-      cardValues["Click rate"],
-      expected.impressions
-        ? fmt(ratio(expected.clicks, expected.impressions, 100), 4) + "%"
-        : "Unavailable",
+      cardValues.CTR,
+      percent(ratio(expected.clicks, expected.impressions, 100)),
     );
-    assert.equal(cardValues["Spending"], fmt(expected.cost, 3));
+    assert.equal(cardValues["Spending"], fmt(expected.cost));
     assert.equal(
       cardValues["Cost per click"],
-      fmt(ratio(expected.cost, expected.clicks), 3),
+      fmt(ratio(expected.cost, expected.clicks), 1),
     );
     const dailyChart = chartProps(performance, "rows");
     assert.ok(dailyChart);
@@ -107,6 +105,7 @@ try {
     for (const table of performance.matchAll(
       /<table\b[^>]*>([\s\S]*?)<\/table>/g,
     )) {
+      if (!/<caption[^>]*>(?:Campaign comparison|Daily results)/.test(table[1])) continue;
       const body = table[1].match(/<tbody>([\s\S]*?)<\/tbody>/)[1];
       const tableRows = [...body.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map((m) =>
         [...m[1].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((v) =>
@@ -122,8 +121,8 @@ try {
         expected.clicks,
       );
       assert.ok(
-        Math.abs(tableRows.reduce((n, r) => n + r[4], 0) - expected.cost) <
-          0.02,
+        Math.abs(tableRows.reduce((n, r) => n + r[4], 0) - expected.cost) <=
+          tableRows.length * 0.5 + 1e-8,
       );
     }
     const p = pacing(rows, campaigns, f.from, f.to);
@@ -132,9 +131,9 @@ try {
     assert.equal(spendingChart.at(-1).planned, p.planned);
     const budgetMetrics = cards(budget);
     assert.equal(budgetMetrics[0][1], fmt(p.budget));
-    assert.equal(budgetMetrics[1][1], fmt(expected.cost, 3));
-    assert.equal(budgetMetrics[2][1], fmt(p.cumulative, 3));
-    assert.equal(budgetMetrics[7][1], fmt(p.final, 3));
+    assert.equal(budgetMetrics[1][1], fmt(expected.cost));
+    assert.equal(budgetMetrics[2][1], fmt(p.cumulative));
+    assert.equal(budgetMetrics[7][1], fmt(p.final));
     const renderedPerformance = performance.replace(
       /<script\b[^>]*>[\s\S]*?<\/script>/g,
       "",
@@ -155,6 +154,12 @@ try {
     assert.ok(performance.includes('href="/pacing?' + query + '"'));
     assert.ok(budget.includes('href="/?' + query + '"'));
     assert.ok(!budget.includes('name="budget"'));
+    for (const heading of ["Auction health by campaign and exchange", "Data health", "Judged insights", "AI evaluation"]) {
+      assert.ok(renderedPerformance.includes(heading), heading);
+    }
+    for (const route of ["/auction", "/changes", "/ask", "/definitions"]) {
+      assert.ok(renderedPerformance.includes(`href="${route}`), route);
+    }
     console.log(
       "PASS rendered performance + pacing:",
       f.campaign,
@@ -176,7 +181,10 @@ try {
       );
     }
   }
-  console.log("PASS invalid/reversed date states on both routes");
+  const definitions = await page("/definitions", {});
+  assert.match(definitions, /Attribution audit/);
+  assert.match(definitions, /binomial confidence interval/);
+  console.log("PASS invalid/reversed date states and definitions route");
 } finally {
   await sql.end();
 }
